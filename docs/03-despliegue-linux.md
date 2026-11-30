@@ -17,6 +17,31 @@ Internet ──HTTPS──▶ nginx (443, certificado Let's Encrypt)
 - Al arrancar, la app crea la base si no existe y aplica las migraciones pendientes.
 - Consumo medido: unos 165 MB de RAM para la app; SQLite no agrega ningún proceso.
 
+## Instalación rápida (Ubuntu Server 24.04 x64)
+
+Con el DNS del dominio apuntando al VPS y los puertos 80 y 443 abiertos, desde la carpeta del paquete de instalación (que contiene `app/`, `deploy/` e `instalar.sh`):
+
+```bash
+sudo ./instalar.sh sistemas.tudominio.com tu@correo.com
+```
+
+El script hace los pasos 2 a 6 y 8 de esta guía:
+- instala los paquetes del sistema;
+- crea el usuario y las carpetas, y copia la app;
+- genera `/etc/sistemas/sistemas.env` con una contraseña de administrador aleatoria, que muestra al final;
+- instala el servicio, obtiene el certificado con certbot y configura nginx;
+- programa el respaldo diario.
+
+Para **actualizar** se ejecuta igual con un paquete nuevo: respalda la base antes de reemplazar la app y conserva la configuración, los datos y el certificado. Después, sigue el paso 7 (primer acceso).
+
+Para armar el paquete desde el código:
+
+```bash
+dotnet publish src/Sistemas.Web -c Release -r linux-x64 --self-contained -o paquete/app && cp -r deploy paquete/ && cp deploy/instalar.sh paquete/
+```
+
+Los pasos manuales siguientes explican qué hace el script, por si prefieres hacerlo a mano o algo falla.
+
 Archivos de referencia en `deploy/`:
 
 | Archivo | Destino en el VPS |
@@ -25,6 +50,7 @@ Archivos de referencia en `deploy/`:
 | `sistemas.env.ejemplo` | `/etc/sistemas/sistemas.env` |
 | `nginx-sistemas.conf` | `/etc/nginx/sites-available/sistemas` |
 | `respaldo.sh` | `/opt/sistemas/respaldo.sh` |
+| `instalar.sh` | Se ejecuta desde el paquete; no se copia |
 
 Todo esto se probó publicando para `linux-x64`, corriendo como usuario `sistemas` detrás de nginx 1.24 con HTTPS, en Ubuntu 24.04.
 
