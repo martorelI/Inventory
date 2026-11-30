@@ -79,6 +79,11 @@ CultureInfo.DefaultThreadCurrentUICulture = cultura;
 
 var app = builder.Build();
 
+// Publicada bajo una ruta de un sitio existente (p. ej. dominio.com/inventory): nginx reenvía la ruta completa
+// y aquí se separa, así los enlaces, redirecciones y cookies quedan dentro de esa ruta.
+if (app.Configuration["RutaBase"] is { Length: > 1 } rutaBase)
+    app.UsePathBase("/" + rutaBase.Trim('/'));
+
 app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment())
 {

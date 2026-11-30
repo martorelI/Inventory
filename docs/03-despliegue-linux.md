@@ -19,7 +19,7 @@ Internet ──HTTPS──▶ nginx (443, certificado Let's Encrypt)
 
 ## Instalación rápida (Ubuntu Server 24.04 x64)
 
-Desde GitHub, con asistente (descarga, compila e instala; no toca los demás sitios de nginx). Para actualizar se ejecuta de nuevo:
+Desde GitHub, con asistente (descarga, compila e instala). Puede publicarse en una ruta de un sitio existente (`https://dominio.com/inventory`: agrega `include snippets/sistemas.conf;` a ese sitio, guardando una copia del original en `/var/backups/sistemas`) o en un subdominio propio con su certificado. Para actualizar se ejecuta de nuevo:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/martorelI/Inventory/main/deploy/instalar-desde-github.sh | sudo bash

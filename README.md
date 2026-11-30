@@ -73,13 +73,14 @@ Las migraciones se aplican solas al arrancar la app (`Database:AplicarMigracione
 | Clave (`appsettings.json`) | Variable de entorno | Para qué |
 |---|---|---|
 | `Datos:Carpeta` | `Datos__Carpeta` | Carpeta de la base y de las llaves de sesión. Por omisión `./datos` |
+| `RutaBase` | `RutaBase` | Ruta cuando se publica dentro de otro sitio (`/inventory`). Vacío = en la raíz |
 | `ZonaHoraria` | `ZonaHoraria` | Zona de la empresa para "hoy" y la bitácora (`America/Tijuana`) |
 | `Responsiva:Empresa`, `:Ciudad`, `:FirmaAdministracion`, `:DepositoAccesorios` | `Responsiva__Empresa`, … | Textos de las cartas. `DepositoAccesorios` vacío omite ese párrafo |
 | `Inicial:AdminUsuario`, `Inicial:AdminPassword` | `Inicial__AdminUsuario`, … | Solo el primer arranque: crea el administrador si no hay usuarios. Quítalo después |
 
 ## Instalación en el servidor
 
-En Ubuntu Server 24.04, con un subdominio apuntando al servidor (convive con otros sitios de nginx). El asistente pide dominio, empresa y administrador; para actualizar se vuelve a ejecutar:
+En Ubuntu Server 24.04. El asistente pregunta si va en una ruta de un sitio que ya tienes en nginx (`https://dominio.com/inventory`) o en un subdominio propio, además de los datos de la empresa y el administrador. Para actualizar se vuelve a ejecutar:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/martorelI/Inventory/main/deploy/instalar-desde-github.sh | sudo bash
