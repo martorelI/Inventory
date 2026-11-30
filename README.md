@@ -79,7 +79,13 @@ Las migraciones se aplican solas al arrancar la app (`Database:AplicarMigracione
 
 ## Instalación en el servidor
 
-Ver [`docs/03-despliegue-linux.md`](docs/03-despliegue-linux.md).
+En Ubuntu Server 24.04, con un subdominio apuntando al servidor (convive con otros sitios de nginx). El asistente pide dominio, empresa y administrador; para actualizar se vuelve a ejecutar:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/martorelI/Inventory/main/deploy/instalar-desde-github.sh | sudo bash
+```
+
+Detalles en [`docs/03-despliegue-linux.md`](docs/03-despliegue-linux.md).
 
 Los escaneos de responsivas se guardan dentro de la base (máx. 10 MB por archivo). SQLite no tiene límite práctico de tamaño para este uso.
 

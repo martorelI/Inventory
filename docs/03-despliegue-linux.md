@@ -19,6 +19,14 @@ Internet ──HTTPS──▶ nginx (443, certificado Let's Encrypt)
 
 ## Instalación rápida (Ubuntu Server 24.04 x64)
 
+Desde GitHub, con asistente (descarga, compila e instala; no toca los demás sitios de nginx). Para actualizar se ejecuta de nuevo:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/martorelI/Inventory/main/deploy/instalar-desde-github.sh | sudo bash
+```
+
+O, con un paquete ya compilado:
+
 Con el DNS del dominio apuntando al VPS y los puertos 80 y 443 abiertos, desde la carpeta del paquete de instalación (que contiene `app/`, `deploy/` e `instalar.sh`):
 
 ```bash
