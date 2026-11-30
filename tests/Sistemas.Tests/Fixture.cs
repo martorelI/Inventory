@@ -18,7 +18,7 @@ public class UsuarioFijo : IUsuarioActual
     public string Nombre { get; set; } = "tecnico1";
 }
 
-/// <summary>Base de datos SQLite en memoria con el mismo modelo (índices filtrados y check constraints incluidos).</summary>
+/// <summary>Base SQLite en memoria creada con las migraciones reales (índices filtrados y CHECKs incluidos).</summary>
 public sealed class Fixture : IDisposable
 {
     private readonly SqliteConnection _conexion = new("DataSource=:memory:");
@@ -36,7 +36,7 @@ public sealed class Fixture : IDisposable
     {
         _conexion.Open();
         Db = NuevoContexto();
-        Db.Database.EnsureCreated();
+        Db.Database.Migrate(); // las mismas migraciones que se aplican en producción
 
         Ventas = new Departamento { Nombre = "Ventas" };
         Recepcion = new Departamento { Nombre = "Recepción" };

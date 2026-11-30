@@ -13,7 +13,7 @@ public class TipoActivo
 /// Cualquier equipo físico controlado por Sistemas. Consolida las tablas EquiposMoviles e Inventario de FileMaker.
 /// Los campos específicos de móvil o de cómputo son opcionales y la UI los muestra según la categoría del tipo.
 /// </summary>
-public class Activo : EntidadAuditada
+public class Activo : EntidadAuditada, IBuscable
 {
     public int Id { get; set; }
 
@@ -93,6 +93,11 @@ public class Activo : EntidadAuditada
 
     public List<Asignacion> Asignaciones { get; set; } = [];
     public List<EventoBitacora> Eventos { get; set; } = [];
+
+    public string TextoBusqueda { get; set; } = "";
+    public string ComponerTextoBusqueda() => Busqueda.Componer(
+        AssetTag, Serie, Marca, Modelo, IdentificadorModelo, Imei1, Imei2, MacAddress, NombreEquipo,
+        DireccionIp, Ubicacion, PropietarioExterno, NumeroPedimento, NumeroParte);
 
     public string Descripcion =>
         string.Join(' ', new[] { TipoActivo?.Nombre, Marca, Modelo }.Where(s => !string.IsNullOrWhiteSpace(s)))

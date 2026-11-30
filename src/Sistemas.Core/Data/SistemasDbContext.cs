@@ -193,6 +193,9 @@ public class SistemasDbContext(
             e.HasOne(x => x.LineaMovil).WithMany(x => x.Eventos).OnDelete(DeleteBehavior.Restrict);
         });
 
+        foreach (var entidad in b.Model.GetEntityTypes().Where(t => typeof(IBuscable).IsAssignableFrom(t.ClrType)))
+            b.Entity(entidad.ClrType).Property(nameof(IBuscable.TextoBusqueda)).HasMaxLength(1000);
+
         foreach (var entidad in b.Model.GetEntityTypes().Where(t => typeof(EntidadAuditada).IsAssignableFrom(t.ClrType)))
         {
             b.Entity(entidad.ClrType).Property(nameof(EntidadAuditada.CreadoPor)).HasMaxLength(100);
@@ -239,6 +242,12 @@ public class SistemasDbContext(
 
     private void Auditar()
     {
+        foreach (var entry in ChangeTracker.Entries<IBuscable>())
+        {
+            if (entry.State is EntityState.Added or EntityState.Modified)
+                entry.Entity.TextoBusqueda = entry.Entity.ComponerTextoBusqueda();
+        }
+
         var ahora = _reloj.GetLocalNow().DateTime;
         var quien = usuario?.Nombre ?? "sistema";
         foreach (var entry in ChangeTracker.Entries<EntidadAuditada>())

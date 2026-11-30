@@ -67,7 +67,7 @@ De ahí salen `Usuario_AsignacionActiva`, `LineaMovil_AsignacionActiva`, `FechaA
 
 | # | Problema | Dónde | Consecuencia | En la versión .NET |
 |---|---|---|---|---|
-| 1 | **Nada impide asignar algo que ya está asignado.** Las listas muestran todos los equipos y líneas, y AceptarAsignacion no revisa | VL `EquiposMoviles_Asignacion`, `LineasMoviles_Asignacion`; script AceptarAsignacion | Pueden existir dos asignaciones "Activo" del mismo equipo. `VLookup` devuelve solo la primera, así que la otra queda invisible | Validación en el servicio **y** índice único filtrado en SQL Server (`UX_Asignaciones_Activo_Activa`, `UX_Asignaciones_Linea_Activa`). La pantalla de entrega solo ofrece lo disponible |
+| 1 | **Nada impide asignar algo que ya está asignado.** Las listas muestran todos los equipos y líneas, y AceptarAsignacion no revisa | VL `EquiposMoviles_Asignacion`, `LineasMoviles_Asignacion`; script AceptarAsignacion | Pueden existir dos asignaciones "Activo" del mismo equipo. `VLookup` devuelve solo la primera, así que la otra queda invisible | Validación en el servicio **y** índice único filtrado en la base de datos (`UX_Asignaciones_Activo_Activa`, `UX_Asignaciones_Linea_Activa`). La pantalla de entrega solo ofrece lo disponible |
 | 2 | **Las llaves se obtienen del texto mostrado** con `VLookup` | AceptarAsignacion | Si dos equipos tienen la misma serie/marca/modelo, o dos empleados el mismo nombre sin número, se liga el registro equivocado. Si se cambia la lista después de aceptar, la llave queda desactualizada | Se selecciona por Id |
 | 3 | Una asignación **mezcla equipo y línea** en un solo registro | `AsignacionesEquiposMoviles` | No se puede devolver el teléfono y conservar la línea (o cambiar de teléfono) sin cerrar toda la asignación | Un renglón por artículo; la *responsiva* agrupa lo que se entregó junto |
 | 4 | Solo se entrega a **empleados**; no hay dueño, préstamo ni fecha de regreso | Modelo | No se distingue el equipo de un departamento del equipo para préstamo; no hay forma de saber qué préstamo está vencido | `DepartamentoPropietario`, `Uso` (Asignación / Préstamo), `Tipo` de asignación, `FechaCompromiso`, entrega a departamento |
@@ -138,8 +138,8 @@ Antes de migrar hay que revisar los casos del problema #1: equipos o líneas con
 
 ## 6. Siguientes iteraciones propuestas
 
-1. **Importador FileMaker → SQL Server** (exportación a CSV/Excel desde FileMaker) con reporte de duplicados y asignaciones dobles.
-2. **Active Directory**: Windows Authentication en IIS y roles por grupos de AD; enlace `Empleado.NumeroEmpleado` ↔ atributo `employeeID`.
+1. **Importador FileMaker → nueva base** (exportación a CSV/Excel desde FileMaker) con reporte de duplicados y asignaciones dobles.
+2. **Inicio de sesión con la cuenta de la empresa** (Microsoft Entra ID o LDAP; ver `02-diseno.md`) y autenticación en dos pasos.
 3. Fotos del equipo (estado actual anverso/reverso) y adjuntos.
 4. Búsqueda por **código de barras** desde el celular (reemplazo de `BuscarEquipoPorAssetTag` en FileMaker Go).
 5. Reportes exportables a Excel y aviso por correo de préstamos vencidos y fin de plazo de líneas.

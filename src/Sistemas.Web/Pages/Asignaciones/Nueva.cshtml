@@ -89,8 +89,8 @@
     // Si se marca un equipo del pool de préstamo, la entrega se vuelve préstamo.
     document.querySelectorAll('input[data-uso=Prestamo]').forEach(c => c.addEventListener('change', () => { if (c.checked) { document.getElementById('tP').checked = true; sync(); } }));
     document.getElementById('filtroEmp').addEventListener('input', e => {
-        const q = e.target.value.toLowerCase();
-        for (const o of document.getElementById('selEmp').options) o.hidden = q && !o.text.toLowerCase().includes(q);
+        const q = normalizar(e.target.value);
+        for (const o of document.getElementById('selEmp').options) o.hidden = q && !normalizar(o.text).includes(q);
     });
     sync();
 </script>

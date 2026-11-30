@@ -1,7 +1,7 @@
 namespace Sistemas.Core.Domain;
 
 /// <summary>Número celular contratado con un operador. Se asigna por separado del equipo.</summary>
-public class LineaMovil : EntidadAuditada
+public class LineaMovil : EntidadAuditada, IBuscable
 {
     public int Id { get; set; }
 
@@ -32,4 +32,8 @@ public class LineaMovil : EntidadAuditada
     public List<EventoBitacora> Eventos { get; set; } = [];
 
     public string Etiqueta => $"{Numero} - {Operador}";
+
+    public string TextoBusqueda { get; set; } = "";
+    public string ComponerTextoBusqueda() =>
+        Busqueda.Componer(Numero, Operador, Iccid, PlanContratado, NumeroCuenta, NumeroContrato, Notas);
 }

@@ -21,9 +21,10 @@ public class IndexModel(SistemasDbContext db) : PageModel
         if (!string.IsNullOrWhiteSpace(Q))
         {
             var t = Q.Trim();
+            var normalizado = Busqueda.Normalizar(t);
             q = int.TryParse(t, out var folio)
                 ? q.Where(r => r.Folio == folio || r.Empleado!.NumeroEmpleado == t)
-                : q.Where(r => r.Empleado!.Nombre.Contains(t) || r.Empleado!.ApellidoPaterno.Contains(t) || r.Departamento!.Nombre.Contains(t));
+                : q.Where(r => r.Empleado!.TextoBusqueda.Contains(normalizado) || r.Departamento!.TextoBusqueda.Contains(normalizado));
         }
         Filas = (await q.OrderByDescending(r => r.Folio).Take(300)
                 .Select(r => new { r, n = r.Tipo == TipoResponsiva.Entrega ? r.AsignacionesEntregadas.Count : r.AsignacionesDevueltas.Count })

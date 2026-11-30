@@ -1,0 +1,33 @@
+# /etc/systemd/system/sistemas.service
+# La app escucha solo en 127.0.0.1:5080; nginx es lo único expuesto a internet.
+[Unit]
+Description=Sistemas - control de equipos, lineas y asignaciones
+After=network.target
+
+[Service]
+Type=exec
+User=sistemas
+Group=sistemas
+WorkingDirectory=/opt/sistemas/app
+ExecStart=/opt/sistemas/app/Sistemas.Web
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+SyslogIdentifier=sistemas
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5080
+Environment=DOTNET_NOLOGO=1
+Environment=Datos__Carpeta=/var/lib/sistemas
+# Configuración propia del servidor (empresa, firmante, administrador inicial). Ver docs/03-despliegue-linux.md.
+EnvironmentFile=-/etc/sistemas/sistemas.env
+
+# Endurecimiento: la app solo puede escribir en su carpeta de datos.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/sistemas
+
+[Install]
+WantedBy=multi-user.target

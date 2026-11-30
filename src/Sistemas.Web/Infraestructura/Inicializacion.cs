@@ -9,7 +9,7 @@ public static class Inicializacion
     public const string RolAdmin = "Admin";
 
     /// <summary>
-    /// Crea/actualiza la base de datos y el primer usuario administrador.
+    /// Crea/actualiza la base de datos (SQLite) y el primer usuario administrador.
     /// El administrador inicial solo se crea si no existe ningún usuario y si Inicial:AdminUsuario / Inicial:AdminPassword están configurados.
     /// </summary>
     public static async Task InicializarAsync(this WebApplication app)
@@ -20,16 +20,11 @@ public static class Inicializacion
         var log = sp.GetRequiredService<ILogger<Program>>();
         var db = sp.GetRequiredService<SistemasDbContext>();
 
-        if (db.Database.IsSqlServer())
-        {
-            if (config.GetValue("Database:AplicarMigraciones", false))
-                await db.Database.MigrateAsync();
-        }
-        else
-        {
-            // SQLite solo para pruebas locales sin SQL Server: crea el esquema sin migraciones.
-            await db.Database.EnsureCreatedAsync();
-        }
+        // Crea la base si no existe y aplica las migraciones pendientes. Respalda antes de desplegar una versión nueva.
+        if (config.GetValue("Database:AplicarMigraciones", true))
+            await db.Database.MigrateAsync();
+        // WAL: las lecturas no esperan a las escrituras. Queda guardado en el archivo de la base.
+        await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
 
         var roles = sp.GetRequiredService<RoleManager<IdentityRole>>();
         if (!await roles.RoleExistsAsync(RolAdmin))

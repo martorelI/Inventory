@@ -17,10 +17,10 @@ namespace Sistemas.Core.Data.Migrations
                 name: "AspNetRoles",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    NormalizedName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Id = table.Column<string>(type: "TEXT", nullable: false),
+                    Name = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                    NormalizedName = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "TEXT", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -31,21 +31,21 @@ namespace Sistemas.Core.Data.Migrations
                 name: "AspNetUsers",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    NormalizedEmail = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
-                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PhoneNumberConfirmed = table.Column<bool>(type: "bit", nullable: false),
-                    TwoFactorEnabled = table.Column<bool>(type: "bit", nullable: false),
-                    LockoutEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
-                    AccessFailedCount = table.Column<int>(type: "int", nullable: false)
+                    Id = table.Column<string>(type: "TEXT", nullable: false),
+                    UserName = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                    NormalizedUserName = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                    Email = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                    NormalizedEmail = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                    EmailConfirmed = table.Column<bool>(type: "INTEGER", nullable: false),
+                    PasswordHash = table.Column<string>(type: "TEXT", nullable: true),
+                    SecurityStamp = table.Column<string>(type: "TEXT", nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "TEXT", nullable: true),
+                    PhoneNumber = table.Column<string>(type: "TEXT", nullable: true),
+                    PhoneNumberConfirmed = table.Column<bool>(type: "INTEGER", nullable: false),
+                    TwoFactorEnabled = table.Column<bool>(type: "INTEGER", nullable: false),
+                    LockoutEnd = table.Column<DateTimeOffset>(type: "TEXT", nullable: true),
+                    LockoutEnabled = table.Column<bool>(type: "INTEGER", nullable: false),
+                    AccessFailedCount = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -56,14 +56,15 @@ namespace Sistemas.Core.Data.Migrations
                 name: "Departamentos",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Nombre = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Activo = table.Column<bool>(type: "bit", nullable: false),
-                    CreadoEn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ModificadoEn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModificadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Nombre = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    Activo = table.Column<bool>(type: "INTEGER", nullable: false),
+                    TextoBusqueda = table.Column<string>(type: "TEXT", maxLength: 1000, nullable: false),
+                    CreadoEn = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    CreadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    ModificadoEn = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    ModificadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -74,13 +75,13 @@ namespace Sistemas.Core.Data.Migrations
                 name: "Documentos",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    NombreArchivo = table.Column<string>(type: "nvarchar(260)", maxLength: 260, nullable: false),
-                    ContentType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Contenido = table.Column<byte[]>(type: "varbinary(max)", nullable: false),
-                    SubidoEn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    SubidoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    NombreArchivo = table.Column<string>(type: "TEXT", maxLength: 260, nullable: false),
+                    ContentType = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    Contenido = table.Column<byte[]>(type: "BLOB", nullable: false),
+                    SubidoEn = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    SubidoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -91,11 +92,11 @@ namespace Sistemas.Core.Data.Migrations
                 name: "TiposActivo",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Nombre = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: false),
-                    Categoria = table.Column<int>(type: "int", nullable: false),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Nombre = table.Column<string>(type: "TEXT", maxLength: 60, nullable: false),
+                    Categoria = table.Column<int>(type: "INTEGER", nullable: false),
+                    Activo = table.Column<bool>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -106,11 +107,11 @@ namespace Sistemas.Core.Data.Migrations
                 name: "AspNetRoleClaims",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    RoleId = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    ClaimType = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ClaimValue = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    RoleId = table.Column<string>(type: "TEXT", nullable: false),
+                    ClaimType = table.Column<string>(type: "TEXT", nullable: true),
+                    ClaimValue = table.Column<string>(type: "TEXT", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -127,11 +128,11 @@ namespace Sistemas.Core.Data.Migrations
                 name: "AspNetUserClaims",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    ClaimType = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ClaimValue = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    UserId = table.Column<string>(type: "TEXT", nullable: false),
+                    ClaimType = table.Column<string>(type: "TEXT", nullable: true),
+                    ClaimValue = table.Column<string>(type: "TEXT", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -148,10 +149,10 @@ namespace Sistemas.Core.Data.Migrations
                 name: "AspNetUserLogins",
                 columns: table => new
                 {
-                    LoginProvider = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    ProviderKey = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    ProviderDisplayName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                    LoginProvider = table.Column<string>(type: "TEXT", nullable: false),
+                    ProviderKey = table.Column<string>(type: "TEXT", nullable: false),
+                    ProviderDisplayName = table.Column<string>(type: "TEXT", nullable: true),
+                    UserId = table.Column<string>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -168,8 +169,8 @@ namespace Sistemas.Core.Data.Migrations
                 name: "AspNetUserRoles",
                 columns: table => new
                 {
-                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    RoleId = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                    UserId = table.Column<string>(type: "TEXT", nullable: false),
+                    RoleId = table.Column<string>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -192,10 +193,10 @@ namespace Sistemas.Core.Data.Migrations
                 name: "AspNetUserTokens",
                 columns: table => new
                 {
-                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    LoginProvider = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Value = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    UserId = table.Column<string>(type: "TEXT", nullable: false),
+                    LoginProvider = table.Column<string>(type: "TEXT", nullable: false),
+                    Name = table.Column<string>(type: "TEXT", nullable: false),
+                    Value = table.Column<string>(type: "TEXT", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -212,21 +213,22 @@ namespace Sistemas.Core.Data.Migrations
                 name: "Empleados",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    NumeroEmpleado = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    Nombre = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ApellidoPaterno = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ApellidoMaterno = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Puesto = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    DepartamentoId = table.Column<int>(type: "int", nullable: true),
-                    CorreoLaboral = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    CorreoPersonal = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    Activo = table.Column<bool>(type: "bit", nullable: false),
-                    CreadoEn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ModificadoEn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModificadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    NumeroEmpleado = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false),
+                    Nombre = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    ApellidoPaterno = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    ApellidoMaterno = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    Puesto = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    DepartamentoId = table.Column<int>(type: "INTEGER", nullable: true),
+                    CorreoLaboral = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
+                    CorreoPersonal = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
+                    Activo = table.Column<bool>(type: "INTEGER", nullable: false),
+                    TextoBusqueda = table.Column<string>(type: "TEXT", maxLength: 1000, nullable: false),
+                    CreadoEn = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    CreadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    ModificadoEn = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    ModificadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -243,27 +245,28 @@ namespace Sistemas.Core.Data.Migrations
                 name: "LineasMoviles",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Numero = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
-                    Operador = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: false),
-                    Iccid = table.Column<string>(type: "nvarchar(22)", maxLength: 22, nullable: true),
-                    DepartamentoPropietarioId = table.Column<int>(type: "int", nullable: true),
-                    PlanContratado = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    RentaMensual = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: true),
-                    NumeroCuenta = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: true),
-                    NumeroContrato = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: true),
-                    FechaContratacion = table.Column<DateOnly>(type: "date", nullable: true),
-                    FinPlazoForzoso = table.Column<DateOnly>(type: "date", nullable: true),
-                    UltimaRenovacion = table.Column<DateOnly>(type: "date", nullable: true),
-                    SoloDatos = table.Column<bool>(type: "bit", nullable: false),
-                    Prepago = table.Column<bool>(type: "bit", nullable: false),
-                    Estado = table.Column<byte>(type: "tinyint", nullable: false),
-                    Notas = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreadoEn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ModificadoEn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModificadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Numero = table.Column<string>(type: "TEXT", maxLength: 15, nullable: false),
+                    Operador = table.Column<string>(type: "TEXT", maxLength: 40, nullable: false),
+                    Iccid = table.Column<string>(type: "TEXT", maxLength: 22, nullable: true),
+                    DepartamentoPropietarioId = table.Column<int>(type: "INTEGER", nullable: true),
+                    PlanContratado = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    RentaMensual = table.Column<decimal>(type: "TEXT", precision: 10, scale: 2, nullable: true),
+                    NumeroCuenta = table.Column<string>(type: "TEXT", maxLength: 40, nullable: true),
+                    NumeroContrato = table.Column<string>(type: "TEXT", maxLength: 40, nullable: true),
+                    FechaContratacion = table.Column<DateOnly>(type: "TEXT", nullable: true),
+                    FinPlazoForzoso = table.Column<DateOnly>(type: "TEXT", nullable: true),
+                    UltimaRenovacion = table.Column<DateOnly>(type: "TEXT", nullable: true),
+                    SoloDatos = table.Column<bool>(type: "INTEGER", nullable: false),
+                    Prepago = table.Column<bool>(type: "INTEGER", nullable: false),
+                    Estado = table.Column<byte>(type: "INTEGER", nullable: false),
+                    Notas = table.Column<string>(type: "TEXT", nullable: true),
+                    TextoBusqueda = table.Column<string>(type: "TEXT", maxLength: 1000, nullable: false),
+                    CreadoEn = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    CreadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    ModificadoEn = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    ModificadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -280,44 +283,45 @@ namespace Sistemas.Core.Data.Migrations
                 name: "Activos",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    AssetTag = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
-                    Serie = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: true),
-                    TipoActivoId = table.Column<int>(type: "int", nullable: false),
-                    Marca = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: true),
-                    Modelo = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    IdentificadorModelo = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: true),
-                    Especificaciones = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    Origen = table.Column<byte>(type: "tinyint", nullable: false),
-                    PropietarioExterno = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
-                    NumeroPedimento = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: true),
-                    FechaPedimento = table.Column<DateOnly>(type: "date", nullable: true),
-                    NumeroParte = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: true),
-                    FechaLimiteRetorno = table.Column<DateOnly>(type: "date", nullable: true),
-                    DepartamentoPropietarioId = table.Column<int>(type: "int", nullable: true),
-                    Uso = table.Column<byte>(type: "tinyint", nullable: false),
-                    Estado = table.Column<byte>(type: "tinyint", nullable: false),
-                    Ubicacion = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    FechaAdquisicion = table.Column<DateOnly>(type: "date", nullable: true),
-                    LoteAdquisicion = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: true),
-                    Valor = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: true),
-                    PorcentajeDepreciacionAnual = table.Column<decimal>(type: "decimal(5,2)", precision: 5, scale: 2, nullable: true),
-                    AccesoriosOriginales = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    Observaciones = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    MacAddress = table.Column<string>(type: "nvarchar(17)", maxLength: 17, nullable: true),
-                    Imei1 = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    Imei2 = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    CuentaDispositivo = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    BloqueoOperador = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: true),
-                    NombreEquipo = table.Column<string>(type: "nvarchar(63)", maxLength: 63, nullable: true),
-                    DireccionIp = table.Column<string>(type: "nvarchar(45)", maxLength: 45, nullable: true),
-                    Cpu = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    RamGb = table.Column<int>(type: "int", nullable: true),
-                    CreadoEn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ModificadoEn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModificadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    AssetTag = table.Column<string>(type: "TEXT", maxLength: 30, nullable: true),
+                    Serie = table.Column<string>(type: "TEXT", maxLength: 60, nullable: true),
+                    TipoActivoId = table.Column<int>(type: "INTEGER", nullable: false),
+                    Marca = table.Column<string>(type: "TEXT", maxLength: 60, nullable: true),
+                    Modelo = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    IdentificadorModelo = table.Column<string>(type: "TEXT", maxLength: 60, nullable: true),
+                    Especificaciones = table.Column<string>(type: "TEXT", maxLength: 500, nullable: true),
+                    Origen = table.Column<byte>(type: "INTEGER", nullable: false),
+                    PropietarioExterno = table.Column<string>(type: "TEXT", maxLength: 150, nullable: true),
+                    NumeroPedimento = table.Column<string>(type: "TEXT", maxLength: 15, nullable: true),
+                    FechaPedimento = table.Column<DateOnly>(type: "TEXT", nullable: true),
+                    NumeroParte = table.Column<string>(type: "TEXT", maxLength: 60, nullable: true),
+                    FechaLimiteRetorno = table.Column<DateOnly>(type: "TEXT", nullable: true),
+                    DepartamentoPropietarioId = table.Column<int>(type: "INTEGER", nullable: true),
+                    Uso = table.Column<byte>(type: "INTEGER", nullable: false),
+                    Estado = table.Column<byte>(type: "INTEGER", nullable: false),
+                    Ubicacion = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    FechaAdquisicion = table.Column<DateOnly>(type: "TEXT", nullable: true),
+                    LoteAdquisicion = table.Column<string>(type: "TEXT", maxLength: 60, nullable: true),
+                    Valor = table.Column<decimal>(type: "TEXT", precision: 12, scale: 2, nullable: true),
+                    PorcentajeDepreciacionAnual = table.Column<decimal>(type: "TEXT", precision: 5, scale: 2, nullable: true),
+                    AccesoriosOriginales = table.Column<string>(type: "TEXT", maxLength: 500, nullable: true),
+                    Observaciones = table.Column<string>(type: "TEXT", nullable: true),
+                    MacAddress = table.Column<string>(type: "TEXT", maxLength: 17, nullable: true),
+                    Imei1 = table.Column<string>(type: "TEXT", maxLength: 20, nullable: true),
+                    Imei2 = table.Column<string>(type: "TEXT", maxLength: 20, nullable: true),
+                    CuentaDispositivo = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
+                    BloqueoOperador = table.Column<string>(type: "TEXT", maxLength: 60, nullable: true),
+                    NombreEquipo = table.Column<string>(type: "TEXT", maxLength: 63, nullable: true),
+                    DireccionIp = table.Column<string>(type: "TEXT", maxLength: 45, nullable: true),
+                    Cpu = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    RamGb = table.Column<int>(type: "INTEGER", nullable: true),
+                    TextoBusqueda = table.Column<string>(type: "TEXT", maxLength: 1000, nullable: false),
+                    CreadoEn = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    CreadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    ModificadoEn = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    ModificadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -341,20 +345,20 @@ namespace Sistemas.Core.Data.Migrations
                 name: "Responsivas",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Folio = table.Column<int>(type: "int", nullable: false),
-                    Tipo = table.Column<byte>(type: "tinyint", nullable: false),
-                    Fecha = table.Column<DateOnly>(type: "date", nullable: false),
-                    EmpleadoId = table.Column<int>(type: "int", nullable: true),
-                    DepartamentoId = table.Column<int>(type: "int", nullable: true),
-                    GeneradaPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Observaciones = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DocumentoFirmadoId = table.Column<int>(type: "int", nullable: true),
-                    CreadoEn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ModificadoEn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModificadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Folio = table.Column<int>(type: "INTEGER", nullable: false),
+                    Tipo = table.Column<byte>(type: "INTEGER", nullable: false),
+                    Fecha = table.Column<DateOnly>(type: "TEXT", nullable: false),
+                    EmpleadoId = table.Column<int>(type: "INTEGER", nullable: true),
+                    DepartamentoId = table.Column<int>(type: "INTEGER", nullable: true),
+                    GeneradaPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    Observaciones = table.Column<string>(type: "TEXT", nullable: true),
+                    DocumentoFirmadoId = table.Column<int>(type: "INTEGER", nullable: true),
+                    CreadoEn = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    CreadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    ModificadoEn = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    ModificadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -383,15 +387,15 @@ namespace Sistemas.Core.Data.Migrations
                 name: "Bitacora",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    ActivoId = table.Column<int>(type: "int", nullable: true),
-                    LineaMovilId = table.Column<int>(type: "int", nullable: true),
-                    AsignacionId = table.Column<int>(type: "int", nullable: true),
-                    Fecha = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Tipo = table.Column<byte>(type: "tinyint", nullable: false),
-                    Detalle = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: false),
-                    Usuario = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    ActivoId = table.Column<int>(type: "INTEGER", nullable: true),
+                    LineaMovilId = table.Column<int>(type: "INTEGER", nullable: true),
+                    AsignacionId = table.Column<int>(type: "INTEGER", nullable: true),
+                    Fecha = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    Tipo = table.Column<byte>(type: "INTEGER", nullable: false),
+                    Detalle = table.Column<string>(type: "TEXT", maxLength: 2000, nullable: false),
+                    Usuario = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -414,29 +418,29 @@ namespace Sistemas.Core.Data.Migrations
                 name: "Asignaciones",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Tipo = table.Column<byte>(type: "tinyint", nullable: false),
-                    ActivoId = table.Column<int>(type: "int", nullable: true),
-                    LineaMovilId = table.Column<int>(type: "int", nullable: true),
-                    EmpleadoId = table.Column<int>(type: "int", nullable: true),
-                    DepartamentoId = table.Column<int>(type: "int", nullable: true),
-                    ResponsivaEntregaId = table.Column<int>(type: "int", nullable: false),
-                    FechaAsignacion = table.Column<DateOnly>(type: "date", nullable: false),
-                    FechaCompromiso = table.Column<DateOnly>(type: "date", nullable: true),
-                    AccesoriosEntregados = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    ObservacionesEntrega = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    AsignadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    FechaDevolucion = table.Column<DateOnly>(type: "date", nullable: true),
-                    ResponsivaDevolucionId = table.Column<int>(type: "int", nullable: true),
-                    AccesoriosDevueltos = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    CondicionDevolucion = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    ObservacionesDevolucion = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    RecibidoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    CreadoEn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ModificadoEn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModificadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Tipo = table.Column<byte>(type: "INTEGER", nullable: false),
+                    ActivoId = table.Column<int>(type: "INTEGER", nullable: true),
+                    LineaMovilId = table.Column<int>(type: "INTEGER", nullable: true),
+                    EmpleadoId = table.Column<int>(type: "INTEGER", nullable: true),
+                    DepartamentoId = table.Column<int>(type: "INTEGER", nullable: true),
+                    ResponsivaEntregaId = table.Column<int>(type: "INTEGER", nullable: false),
+                    FechaAsignacion = table.Column<DateOnly>(type: "TEXT", nullable: false),
+                    FechaCompromiso = table.Column<DateOnly>(type: "TEXT", nullable: true),
+                    AccesoriosEntregados = table.Column<string>(type: "TEXT", maxLength: 500, nullable: true),
+                    ObservacionesEntrega = table.Column<string>(type: "TEXT", nullable: true),
+                    AsignadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    FechaDevolucion = table.Column<DateOnly>(type: "TEXT", nullable: true),
+                    ResponsivaDevolucionId = table.Column<int>(type: "INTEGER", nullable: true),
+                    AccesoriosDevueltos = table.Column<string>(type: "TEXT", maxLength: 500, nullable: true),
+                    CondicionDevolucion = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
+                    ObservacionesDevolucion = table.Column<string>(type: "TEXT", nullable: true),
+                    RecibidoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    CreadoEn = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    CreadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    ModificadoEn = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    ModificadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -597,8 +601,7 @@ namespace Sistemas.Core.Data.Migrations
                 name: "RoleNameIndex",
                 table: "AspNetRoles",
                 column: "NormalizedName",
-                unique: true,
-                filter: "[NormalizedName] IS NOT NULL");
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetUserClaims_UserId",
@@ -624,8 +627,7 @@ namespace Sistemas.Core.Data.Migrations
                 name: "UserNameIndex",
                 table: "AspNetUsers",
                 column: "NormalizedUserName",
-                unique: true,
-                filter: "[NormalizedUserName] IS NOT NULL");
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Bitacora_ActivoId_Fecha",

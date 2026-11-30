@@ -26,9 +26,8 @@ public class IndexModel(SistemasDbContext db) : PageModel
         if (DepartamentoId is not null) q = q.Where(e => e.DepartamentoId == DepartamentoId);
         if (!string.IsNullOrWhiteSpace(Q))
         {
-            var t = Q.Trim();
-            q = q.Where(e => e.NumeroEmpleado.Contains(t) || e.Nombre.Contains(t) || e.ApellidoPaterno.Contains(t) ||
-                             e.ApellidoMaterno!.Contains(t) || e.CorreoLaboral!.Contains(t));
+            var t = Busqueda.Normalizar(Q);
+            q = q.Where(e => e.TextoBusqueda.Contains(t));
         }
         var filas = await q.Select(e => new
         {

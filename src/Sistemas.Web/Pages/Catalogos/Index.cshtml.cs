@@ -21,7 +21,7 @@ public class IndexModel(SistemasDbContext db) : PageModel
     public async Task<IActionResult> OnPostDepartamentoAsync(string nombre)
     {
         nombre = nombre?.Trim() ?? "";
-        if (nombre.Length == 0 || await db.Departamentos.AnyAsync(d => d.Nombre == nombre)) return Error("Nombre vacío o repetido.");
+        if (nombre.Length == 0 || await db.Departamentos.AnyAsync(d => d.TextoBusqueda == Busqueda.Normalizar(nombre))) return Error("Nombre vacío o repetido.");
         db.Departamentos.Add(new Departamento { Nombre = nombre });
         return await Guardar("Departamento agregado.");
     }
@@ -29,7 +29,7 @@ public class IndexModel(SistemasDbContext db) : PageModel
     public async Task<IActionResult> OnPostTipoAsync(string nombre, CategoriaActivo categoria)
     {
         nombre = nombre?.Trim() ?? "";
-        if (nombre.Length == 0 || await db.TiposActivo.AnyAsync(t => t.Nombre == nombre)) return Error("Nombre vacío o repetido.");
+        if (nombre.Length == 0 || await db.TiposActivo.AnyAsync(t => t.Nombre.ToLower() == nombre.ToLower())) return Error("Nombre vacío o repetido.");
         // Los Id de los tipos iniciales están fijos (HasData); los nuevos toman el siguiente libre a partir de 100.
         var id = Math.Max(100, (await db.TiposActivo.MaxAsync(t => (int?)t.Id) ?? 0) + 1);
         db.TiposActivo.Add(new TipoActivo { Id = id, Nombre = nombre, Categoria = categoria });

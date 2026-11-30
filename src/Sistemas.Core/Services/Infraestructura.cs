@@ -35,3 +35,12 @@ public static class Fechas
 {
     public static DateOnly Hoy(this TimeProvider reloj) => DateOnly.FromDateTime(reloj.GetLocalNow().DateTime);
 }
+
+/// <summary>
+/// Reloj con la zona horaria de la empresa, independiente de la del servidor (un VPS suele estar en UTC).
+/// Todas las fechas "de hoy" y las marcas de tiempo de la bitácora usan esta zona.
+/// </summary>
+public class RelojEmpresa(TimeZoneInfo zona) : TimeProvider
+{
+    public override TimeZoneInfo LocalTimeZone => zona;
+}

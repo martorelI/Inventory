@@ -39,11 +39,8 @@ public class IndexModel(SistemasDbContext db, TimeProvider reloj) : PageModel
         var activos = db.Activos.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(Q))
         {
-            var q = Q.Trim();
-            activos = activos.Where(a => a.AssetTag!.Contains(q) || a.Serie!.Contains(q) || a.Marca!.Contains(q) ||
-                                         a.Modelo!.Contains(q) || a.Imei1!.Contains(q) || a.Imei2!.Contains(q) ||
-                                         a.NombreEquipo!.Contains(q) || a.MacAddress!.Contains(q) || a.Ubicacion!.Contains(q) ||
-                                         a.NumeroPedimento!.Contains(q) || a.PropietarioExterno!.Contains(q));
+            var q = Busqueda.Normalizar(Q);
+            activos = activos.Where(a => a.TextoBusqueda.Contains(q));
         }
         if (Categoria is not null) activos = activos.Where(a => a.TipoActivo!.Categoria == Categoria);
         if (TipoId is not null) activos = activos.Where(a => a.TipoActivoId == TipoId);

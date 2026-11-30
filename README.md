@@ -10,25 +10,29 @@ Migración a ASP.NET Core del módulo de asignaciones de `sistemas.fmp12` (FileM
 
 Documentación:
 - [`docs/01-analisis-filemaker.md`](docs/01-analisis-filemaker.md): cómo funciona hoy en FileMaker, problemas encontrados, mapeo de campos y preguntas abiertas.
-- [`docs/02-diseno.md`](docs/02-diseno.md): modelo, reglas de negocio, arquitectura y plan de Active Directory.
+- [`docs/02-diseno.md`](docs/02-diseno.md): modelo, reglas de negocio, arquitectura y autenticación.
+- [`docs/03-despliegue-linux.md`](docs/03-despliegue-linux.md): instalación en un VPS Linux con nginx, respaldos y actualizaciones.
 
 ## Estructura
 
 ```
 Sistemas.slnx
-├─ src/Sistemas.Core      Dominio + EF Core + reglas de negocio (servicios)
-│  └─ Data/Migrations     Migraciones de SQL Server
+├─ src/Sistemas.Core      Dominio + EF Core (SQLite) + reglas de negocio (servicios)
+│  └─ Data/Migrations     Migraciones de la base
 ├─ src/Sistemas.Web       Razor Pages (UI), autenticación local
-├─ tests/Sistemas.Tests   Pruebas xUnit de las reglas
-└─ db/Inicial.sql         Script SQL idempotente generado de las migraciones
+├─ tests/Sistemas.Tests   Pruebas xUnit de las reglas (SQLite en memoria con las migraciones reales)
+└─ deploy/                systemd, nginx, variables de entorno y script de respaldo
 ```
 
-## Requisitos
+## Tecnología
 
-- Windows Server con **SQL Server Express** (2019 o posterior).
-- **.NET 10 SDK** para compilar; en el servidor basta el **ASP.NET Core 10 Hosting Bundle** (incluye el módulo de IIS).
+- **.NET 10 (LTS)** y **EF Core 10**.
+- **SQLite**: la base es un archivo; no hay servidor de base de datos que mantener. El código no depende de SQLite, así que pasar a PostgreSQL más adelante solo requiere cambiar el proveedor, regenerar la migración y copiar los datos.
+- En producción: **Linux + nginx** como proxy inverso con HTTPS y la app como servicio de systemd.
 
 ## Desarrollo
+
+Requiere el **.NET 10 SDK**.
 
 ```bash
 dotnet tool restore
@@ -38,7 +42,7 @@ dotnet tool restore
 dotnet test
 ```
 
-Ejecutar contra SQL Server Express local (la cadena por defecto es `Server=.\SQLEXPRESS;Database=Sistemas;Trusted_Connection=True`). En *Development* la aplicación aplica las migraciones al arrancar:
+Crear el administrador inicial (solo la primera vez) y ejecutar. La base se crea sola en `src/Sistemas.Web/datos/sistemas.db`:
 
 ```bash
 dotnet user-secrets init --project src/Sistemas.Web
@@ -56,46 +60,35 @@ dotnet user-secrets set "Inicial:AdminPassword" "UnaContraseñaLarga1" --project
 dotnet run --project src/Sistemas.Web
 ```
 
-Para probar **sin SQL Server**, hay un modo SQLite que crea la base sin migraciones (solo para pruebas):
-
-```bash
-Database__Provider=Sqlite ConnectionStrings__Sistemas="Data Source=demo.db" Inicial__AdminUsuario=admin Inicial__AdminPassword=Prueba12345 dotnet run --project src/Sistemas.Web
-```
-
-En PowerShell, define las variables con `$env:Database__Provider="Sqlite"` y así con las demás.
-
-Cambios al modelo:
+Cambios al modelo de datos:
 
 ```bash
 dotnet ef migrations add NombreDelCambio -p src/Sistemas.Core -s src/Sistemas.Web -o Data/Migrations
 ```
 
-```bash
-dotnet ef migrations script -p src/Sistemas.Core -s src/Sistemas.Web -o db/Inicial.sql --idempotent
-```
+Las migraciones se aplican solas al arrancar la app (`Database:AplicarMigraciones`, activado por omisión).
 
-## Instalación en Windows Server (IIS + SQL Server Express)
+## Configuración
 
-1. **Base de datos.** En SQL Server Management Studio, ejecuta `db/Inicial.sql` contra una base vacía llamada `Sistemas`. El script es idempotente: sirve también para actualizar.
-2. **Publicar:**
-   ```bash
-   dotnet publish src/Sistemas.Web -c Release -o publish
-   ```
-   Copia la carpeta `publish` al servidor (p. ej. `C:\inetpub\sistemas`).
-3. **IIS.** Crea un sitio que apunte a esa carpeta, con un *Application Pool* propio (p. ej. `Sistemas`) en **"No Managed Code"**. Configura HTTPS con el certificado interno.
-4. **Permisos SQL.** Con `Trusted_Connection=True` la aplicación entra como la identidad del pool. En SQL Server crea el login `IIS APPPOOL\Sistemas` y dale `db_datareader` y `db_datawriter` en la base `Sistemas`.
-5. **Configuración** en `appsettings.json` del servidor (o variables de entorno del pool):
-   - `ConnectionStrings:Sistemas`
-   - `Responsiva:Empresa` (nombre de la empresa en las cartas), `Responsiva:Ciudad`, `Responsiva:FirmaAdministracion` (quién firma por la empresa), `Responsiva:DepositoAccesorios` (vacío para omitir el párrafo del depósito)
-   - Para el primer arranque: `Inicial:AdminUsuario` y `Inicial:AdminPassword`. Después de entrar y cambiar la contraseña, **quita** `Inicial:AdminPassword`.
-6. Entra con el administrador, captura departamentos y tipos de equipo en **Administración → Catálogos** y crea las cuentas del equipo en **Administración → Usuarios**.
+| Clave (`appsettings.json`) | Variable de entorno | Para qué |
+|---|---|---|
+| `Datos:Carpeta` | `Datos__Carpeta` | Carpeta de la base y de las llaves de sesión. Por omisión `./datos` |
+| `ZonaHoraria` | `ZonaHoraria` | Zona de la empresa para "hoy" y la bitácora (`America/Tijuana`) |
+| `Responsiva:Empresa`, `:Ciudad`, `:FirmaAdministracion`, `:DepositoAccesorios` | `Responsiva__Empresa`, … | Textos de las cartas. `DepositoAccesorios` vacío omite ese párrafo |
+| `Inicial:AdminUsuario`, `Inicial:AdminPassword` | `Inicial__AdminUsuario`, … | Solo el primer arranque: crea el administrador si no hay usuarios. Quítalo después |
 
-SQL Server Express limita cada base a 10 GB. Los escaneos de responsivas se guardan en la base (tabla `Documentos`, máx. 10 MB por archivo); con cartas de algunos cientos de KB alcanza para muchos miles.
+## Instalación en el servidor
 
-## Estado de la iteración 1
+Ver [`docs/03-despliegue-linux.md`](docs/03-despliegue-linux.md).
+
+Los escaneos de responsivas se guardan dentro de la base (máx. 10 MB por archivo). SQLite no tiene límite práctico de tamaño para este uso.
+
+## Estado
 
 Hecho:
-- Modelo consolidado (una sola empresa; equipo propio o externo), migración inicial de SQL Server, reglas de entrega/devolución/préstamo/retorno con 32 pruebas.
+- Modelo consolidado (una sola empresa; equipo propio o externo), reglas de entrega/devolución/préstamo/retorno.
+- Búsqueda sin mayúsculas ni acentos; fechas en la zona horaria de la empresa.
 - Pantallas: inicio (indicadores), equipos, líneas, empleados, departamentos, nueva entrega, devolución, asignaciones activas / préstamos vencidos (con extensión de plazo), responsivas imprimibles (entrega y devolución) con carga del escaneo firmado, catálogos, usuarios.
+- 39 pruebas automatizadas; despliegue en Linux probado detrás de nginx.
 
-Pendiente: importador desde FileMaker, Active Directory, fotos, código de barras, exportar a Excel, avisos por correo. Detalle en `docs/01-analisis-filemaker.md`, sección 6.
+Pendiente: importador desde FileMaker, autenticación con la cuenta de la empresa, autenticación en dos pasos, fotos, código de barras, exportar a Excel, avisos por correo. Detalle en `docs/01-analisis-filemaker.md`, sección 6.

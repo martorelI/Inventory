@@ -29,8 +29,8 @@ public class IndexModel(SistemasDbContext db, TimeProvider reloj) : PageModel
         var lineas = db.LineasMoviles.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(Q))
         {
-            var q = Q.Trim();
-            lineas = lineas.Where(l => l.Numero.Contains(q) || l.Iccid!.Contains(q) || l.PlanContratado!.Contains(q) || l.NumeroCuenta!.Contains(q));
+            var q = Busqueda.Normalizar(Q);
+            lineas = lineas.Where(l => l.TextoBusqueda.Contains(q));
         }
         if (!string.IsNullOrWhiteSpace(Operador)) lineas = lineas.Where(l => l.Operador == Operador);
         if (Estado is not null) lineas = lineas.Where(l => l.Estado == Estado);

@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Sistemas.Core.Data;
@@ -8,19 +10,29 @@ using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ---- Base de datos ----
-// Producción: SQL Server Express. "Sqlite" existe solo para probar la app sin instalar SQL Server.
-var proveedor = builder.Configuration["Database:Provider"] ?? "SqlServer";
+// ---- Carpeta de datos: base SQLite y llaves de la cookie de sesión ----
+// En el servidor: /var/lib/sistemas (ver docs/03-despliegue-linux.md). En desarrollo: ./datos junto al proyecto.
+var carpetaDatos = Path.GetFullPath(
+    builder.Configuration["Datos:Carpeta"] is { Length: > 0 } c ? c : "datos",
+    builder.Environment.ContentRootPath);
+Directory.CreateDirectory(carpetaDatos);
+
 var cadena = builder.Configuration.GetConnectionString("Sistemas")
-             ?? throw new InvalidOperationException("Falta ConnectionStrings:Sistemas en la configuración.");
-builder.Services.AddDbContext<SistemasDbContext>(o =>
-{
-    if (proveedor.Equals("Sqlite", StringComparison.OrdinalIgnoreCase)) o.UseSqlite(cadena);
-    else o.UseSqlServer(cadena, sql => sql.EnableRetryOnFailure());
-});
+             ?? $"Data Source={Path.Combine(carpetaDatos, "sistemas.db")}";
+builder.Services.AddDbContext<SistemasDbContext>(o => o.UseSqlite(cadena));
+
+// Sin esto las llaves viven en memoria y cada reinicio cierra la sesión de todos.
+builder.Services.AddDataProtection()
+    .SetApplicationName("Sistemas")
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(carpetaDatos, "llaves")));
+
+// ---- Detrás de nginx ----
+// nginx termina HTTPS y reenvía por HTTP a 127.0.0.1; estos encabezados le dicen a la app el esquema y la IP reales.
+// Por omisión solo se aceptan si vienen de loopback, que es donde corre nginx.
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 
 // ---- Autenticación: cuentas locales (ASP.NET Core Identity) ----
-// Para Active Directory más adelante: ver docs/02-diseno.md, sección "Autenticación".
 builder.Services
     .AddIdentity<IdentityUser, IdentityRole>(o =>
     {
@@ -57,7 +69,8 @@ builder.Services.AddAuthorizationBuilder()
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUsuarioActual, UsuarioActualWeb>();
-builder.Services.AddServiciosSistemas();
+// Zona horaria de la empresa, no la del servidor (un VPS normalmente está en UTC).
+builder.Services.AddServiciosSistemas(builder.Configuration["ZonaHoraria"]);
 builder.Services.Configure<OpcionesResponsiva>(builder.Configuration.GetSection("Responsiva"));
 
 var cultura = new CultureInfo("es-MX");
@@ -66,13 +79,14 @@ CultureInfo.DefaultThreadCurrentUICulture = cultura;
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
     app.UseHsts();
 }
+// La redirección de HTTP a HTTPS la hace nginx.
 
-app.UseHttpsRedirection();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

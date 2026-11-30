@@ -27,10 +27,9 @@ public class IndexModel(ConsultasService consultas, AsignacionService servicio, 
         if (SoloVencidos) q = q.Where(a => a.Tipo == TipoAsignacion.Prestamo && a.FechaCompromiso < hoy);
         if (!string.IsNullOrWhiteSpace(Q))
         {
-            var t = Q.Trim();
-            q = q.Where(a => a.Activo!.AssetTag!.Contains(t) || a.Activo!.Serie!.Contains(t) || a.Activo!.Modelo!.Contains(t) ||
-                             a.LineaMovil!.Numero.Contains(t) || a.Empleado!.Nombre.Contains(t) || a.Empleado!.ApellidoPaterno.Contains(t) ||
-                             a.Empleado!.NumeroEmpleado.Contains(t) || a.Departamento!.Nombre.Contains(t));
+            var t = Busqueda.Normalizar(Q);
+            q = q.Where(a => a.Activo!.TextoBusqueda.Contains(t) || a.LineaMovil!.TextoBusqueda.Contains(t) ||
+                             a.Empleado!.TextoBusqueda.Contains(t) || a.Departamento!.TextoBusqueda.Contains(t));
         }
         Filas = await q.OrderBy(a => a.FechaCompromiso == null).ThenBy(a => a.FechaCompromiso).ThenByDescending(a => a.FechaAsignacion).ToListAsync();
     }

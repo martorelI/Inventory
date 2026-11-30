@@ -80,20 +80,25 @@ src/Sistemas.Web      ASP.NET Core Razor Pages (Bootstrap 5), autenticación, pa
 tests/Sistemas.Tests  xUnit sobre SQLite en memoria (mismos índices y CHECKs)
 ```
 
-- **.NET 10 (LTS)**, **EF Core 10**, **SQL Server Express**.
-- Razor Pages: páginas renderizadas en servidor, sin SPA. Es lo más simple de operar en IIS y lo más parecido al flujo de layouts de FileMaker.
+- **.NET 10 (LTS)**, **EF Core 10**, **SQLite** (un archivo; sin servidor de base de datos).
+- Linux + nginx como proxy inverso con HTTPS; la app corre como servicio de systemd en `127.0.0.1` (ver `03-despliegue-linux.md`).
+- Razor Pages: páginas renderizadas en servidor, sin SPA. Es lo más simple de operar y lo más parecido al flujo de layouts de FileMaker.
+- **Independiente de la base de datos**: la búsqueda usa un campo `TextoBusqueda` precalculado (minúsculas, sin acentos) en lugar de funciones propias de SQLite. Para pasar a PostgreSQL basta cambiar el proveedor, regenerar la migración y copiar los datos.
+- **Zona horaria propia** (`ZonaHoraria`, por omisión `America/Tijuana`): "hoy", los préstamos vencidos y la bitácora no dependen de la zona del servidor.
+- SQLite en modo WAL: las lecturas no esperan a las escrituras; las escrituras se hacen una a la vez, lo cual sobra para un equipo de pocas personas.
 - Las reglas viven en `Sistemas.Core` y no dependen de la web: el futuro importador o una API pueden reutilizarlas.
 - `IUsuarioActual` aísla "quién está operando". Cambiar a Active Directory no toca los servicios.
 
 ## Autenticación
 
-**Ahora:** cuentas locales con ASP.NET Core Identity (tablas `AspNet*` en la misma base). Pantallas propias en español: inicio de sesión, cambio de contraseña y administración de usuarios (solo rol *Admin*). No hay registro público. Bloqueo tras 5 intentos fallidos. El primer administrador se crea al arrancar si no hay usuarios y existen `Inicial:AdminUsuario` / `Inicial:AdminPassword` en la configuración.
+**Ahora:** cuentas locales con ASP.NET Core Identity (tablas `AspNet*` en la misma base). Las llaves que firman la cookie de sesión se guardan en la carpeta de datos, así que reiniciar o actualizar la app no cierra las sesiones. Pantallas propias en español: inicio de sesión, cambio de contraseña y administración de usuarios (solo rol *Admin*). No hay registro público. Bloqueo tras 5 intentos fallidos. El primer administrador se crea al arrancar si no hay usuarios y existen `Inicial:AdminUsuario` / `Inicial:AdminPassword` en la configuración.
 
-**Después, con Active Directory** (recomendado para una intranet en Windows Server):
-1. Hospedar en IIS con *Windows Authentication* (`Microsoft.AspNetCore.Authentication.Negotiate`): inicio de sesión transparente con la cuenta del dominio.
-2. Rol *Admin* = pertenencia a un grupo de AD (p. ej. `DOMINIO\Sistemas-Admin`).
-3. `IUsuarioActual` devolverá `DOMINIO\usuario`; los registros históricos con usuarios locales se conservan tal cual.
-4. Opcional: sincronizar `Empleados` desde AD usando el atributo `employeeID` ↔ `NumeroEmpleado` (en FileMaker ya existía `UsuariosDePCs::EmployeeID`).
+**Después: entrar con la cuenta de la empresa.** El esquema de Windows (Kerberos, inicio de sesión transparente) no aplica en un VPS, porque requiere que el servidor esté unido al dominio y en la red de la empresa. Opciones:
+1. **Microsoft Entra ID** (si la empresa tiene Microsoft 365): OpenID Connect; se entra con la cuenta de Microsoft de la empresa y el rol *Admin* sale de un grupo. Es lo más limpio para una app expuesta a internet.
+2. **LDAP contra el Active Directory local**, a través de una VPN o túnel del VPS a la red de la planta. Más frágil y exige exponer el controlador de dominio al túnel.
+3. Seguir con cuentas locales y agregar **autenticación en dos pasos** (Identity ya la soporta; faltan las pantallas).
+
+En cualquier caso `IUsuarioActual` aísla el nombre del usuario, así que los servicios no cambian y los registros históricos se conservan. El enlace `Empleado.NumeroEmpleado` ↔ atributo `employeeID` sigue sirviendo para sincronizar empleados.
 
 ## Contraseñas de dispositivos y cuentas
 

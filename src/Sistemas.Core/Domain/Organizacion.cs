@@ -1,13 +1,16 @@
 namespace Sistemas.Core.Domain;
 
-public class Departamento : EntidadAuditada
+public class Departamento : EntidadAuditada, IBuscable
 {
     public int Id { get; set; }
     public string Nombre { get; set; } = "";
     public bool Activo { get; set; } = true;
+
+    public string TextoBusqueda { get; set; } = "";
+    public string ComponerTextoBusqueda() => Busqueda.Componer(Nombre);
 }
 
-public class Empleado : EntidadAuditada
+public class Empleado : EntidadAuditada, IBuscable
 {
     public int Id { get; set; }
 
@@ -30,4 +33,8 @@ public class Empleado : EntidadAuditada
 
     /// <summary>Equivalente al campo Empleado_Asignacion de FileMaker, solo para mostrar.</summary>
     public string Etiqueta => $"{ApellidosNombres} - {NumeroEmpleado}";
+
+    public string TextoBusqueda { get; set; } = "";
+    public string ComponerTextoBusqueda() =>
+        Busqueda.Componer(NumeroEmpleado, Nombre, ApellidoPaterno, ApellidoMaterno, Puesto, CorreoLaboral);
 }

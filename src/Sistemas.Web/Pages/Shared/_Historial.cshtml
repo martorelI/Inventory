@@ -1,8 +1,9 @@
 @* Historial de asignaciones. ViewData["Columna"] = "articulo" | "poseedor" | "ambos" *@
 @model IReadOnlyList<Asignacion>
+@inject TimeProvider Reloj
 @{
     var columna = ViewData["Columna"] as string ?? "ambos";
-    var hoy = DateOnly.FromDateTime(DateTime.Today);
+    var hoy = Reloj.Hoy();
 }
 <table class="table table-sm align-middle">
     <thead>
