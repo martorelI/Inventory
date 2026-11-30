@@ -1,0 +1,27 @@
+@page
+@model Sistemas.Web.Pages.Responsivas.IndexModel
+@{ ViewData["Title"] = "Responsivas"; }
+<h1 class="h4">Responsivas y cartas de devolución</h1>
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-3"><label class="etiqueta">Folio, empleado o departamento</label><input class="form-control" asp-for="Q" /></div>
+    <div class="col-md-2"><div class="form-check"><input class="form-check-input" asp-for="SinFirmar" /><label class="form-check-label" asp-for="SinFirmar">Sin escaneo firmado</label></div></div>
+    <div class="col-md-1"><button class="btn btn-outline-secondary w-100">Filtrar</button></div>
+</form>
+<table class="table table-sm bg-white">
+    <thead><tr><th>Folio</th><th>Tipo</th><th>Fecha</th><th>Poseedor</th><th>Artículos</th><th>Generada por</th><th>Firmada</th></tr></thead>
+    <tbody>
+    @foreach (var f in Model.Filas)
+    {
+        var r = f.Responsiva;
+        <tr>
+            <td><a asp-page="Ver" asp-route-id="@r.Id">@r.Folio</a></td>
+            <td>@r.Tipo.Texto()</td>
+            <td>@r.Fecha.ToString("dd/MM/yyyy")</td>
+            <td>@(r.Empleado?.Etiqueta ?? $"Depto. {r.Departamento?.Nombre}")</td>
+            <td>@f.Articulos</td>
+            <td>@r.GeneradaPor</td>
+            <td>@(r.DocumentoFirmadoId is null ? "" : "Sí")</td>
+        </tr>
+    }
+    </tbody>
+</table>

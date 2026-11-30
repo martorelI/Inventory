@@ -1,0 +1,43 @@
+@page
+@model Sistemas.Web.Pages.Usuarios.IndexModel
+@{ ViewData["Title"] = "Usuarios"; }
+<h1 class="h4">Usuarios del sistema</h1>
+<p class="text-muted small">Cuentas locales. Cuando se conecte Active Directory, estas cuentas se reemplazarán por las del dominio.</p>
+<div class="row">
+    <div class="col-lg-8">
+        <table class="table table-sm align-middle bg-white">
+            <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Restablecer contraseña</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var u in Model.Filas)
+            {
+                <tr>
+                    <td>@u.Usuario</td>
+                    <td>@(u.EsAdmin ? "Administrador" : "Operador")</td>
+                    <td>@(u.Bloqueado ? "Bloqueado" : "Activo")</td>
+                    <td>
+                        <form method="post" asp-page-handler="Password" asp-route-id="@u.Id" class="d-flex gap-1">
+                            <input name="password" type="password" class="form-control form-control-sm" placeholder="Nueva contraseña" required minlength="10" />
+                            <button class="btn btn-sm btn-outline-secondary">Cambiar</button>
+                        </form>
+                    </td>
+                    <td class="text-nowrap">
+                        <form method="post" asp-page-handler="Admin" asp-route-id="@u.Id" class="d-inline"><button class="btn btn-sm btn-outline-secondary">@(u.EsAdmin ? "Quitar admin" : "Hacer admin")</button></form>
+                        <form method="post" asp-page-handler="Bloquear" asp-route-id="@u.Id" class="d-inline"><button class="btn btn-sm btn-outline-danger">@(u.Bloqueado ? "Desbloquear" : "Bloquear")</button></form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body">
+            <h2 class="h6">Nuevo usuario</h2>
+            <form method="post" asp-page-handler="Crear">
+                <div class="mb-2"><input class="form-control" asp-for="NuevoUsuario" placeholder="Usuario (p. ej. jlopez)" required /></div>
+                <div class="mb-2"><input class="form-control" asp-for="NuevoPassword" type="password" placeholder="Contraseña inicial" required minlength="10" /></div>
+                <div class="form-check mb-2"><input class="form-check-input" asp-for="NuevoEsAdmin" /><label class="form-check-label" asp-for="NuevoEsAdmin">Administrador</label></div>
+                <button class="btn btn-primary">Crear</button>
+            </form>
+        </div></div>
+    </div>
+</div>

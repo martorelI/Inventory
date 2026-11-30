@@ -1,0 +1,42 @@
+@page
+@model Sistemas.Web.Pages.Lineas.IndexModel
+@{ ViewData["Title"] = "Líneas móviles"; }
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h1 class="h4 mb-0">Líneas móviles</h1>
+    <a class="btn btn-primary" asp-page="Editar">Nueva línea</a>
+</div>
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-3"><label class="etiqueta">Buscar</label><input class="form-control" asp-for="Q" placeholder="Número, ICCID, plan, cuenta" /></div>
+    <div class="col-md-2"><label class="etiqueta">Operador</label>
+        <select class="form-select" asp-for="Operador"><option value="">Todos</option>@foreach (var o in Model.Operadores) { <option>@o</option> }</select></div>
+    <div class="col-md-2"><label class="etiqueta">Estado</label>
+        <select class="form-select" asp-for="Estado" asp-items="Extensiones.Opciones<EstadoLinea>(e => e.Texto())"><option value="">Todos</option></select></div>
+    <div class="col-md-2"><label class="etiqueta">Situación</label>
+        <select class="form-select" asp-for="Situacion">
+            <option value="Todas">Todas</option><option value="Libre">Libres</option><option value="Asignada">Asignadas</option><option value="PlazoVencido">Plazo forzoso terminado</option>
+        </select></div>
+    <div class="col-md-1"><button class="btn btn-outline-secondary w-100">Filtrar</button></div>
+</form>
+<p class="small text-muted">@Model.Filas.Count línea(s). Renta mensual total: @Model.Filas.Sum(f => f.Linea.RentaMensual ?? 0).ToString("C")</p>
+<table class="table table-sm table-hover align-middle bg-white">
+    <thead><tr><th>Número</th><th>Operador</th><th>Plan</th><th>Renta</th><th>Fin de plazo</th><th>Paga</th><th>Asignada a</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var f in Model.Filas)
+    {
+        var l = f.Linea;
+        <tr>
+            <td><a asp-page="Detalle" asp-route-id="@l.Id">@l.Numero</a> @if (l.SoloDatos) { <span class="badge text-bg-light">Datos</span> } @if (l.Estado != EstadoLinea.Activa) { <span class="badge text-bg-secondary">@l.Estado</span> }</td>
+            <td>@l.Operador</td>
+            <td>@l.PlanContratado</td>
+            <td>@l.RentaMensual?.ToString("C")</td>
+            <td class="@(l.FinPlazoForzoso < Model.Hoy ? "text-warning-emphasis fw-bold" : "")">@l.FinPlazoForzoso?.ToString("dd/MM/yyyy")</td>
+            <td>@(l.DepartamentoPropietario?.Nombre ?? "Sistemas")</td>
+            <td>@(f.Actual?.Poseedor ?? "")@if (f.Actual is null && l.Estado == EstadoLinea.Activa) { <span class="text-success small">Libre</span> }</td>
+            <td class="text-nowrap">
+                @if (f.Actual is null && l.Estado == EstadoLinea.Activa) { <a class="btn btn-sm btn-outline-primary" asp-page="/Asignaciones/Nueva" asp-route-lineaId="@l.Id">Asignar</a> }
+                @if (f.Actual is not null) { <a class="btn btn-sm btn-outline-secondary" asp-page="/Asignaciones/Devolver" asp-route-asignacionId="@f.Actual.Id">Recibir</a> }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

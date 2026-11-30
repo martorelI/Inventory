@@ -1,0 +1,16 @@
+@model IReadOnlyList<EventoBitacora>
+<table class="table table-sm">
+    <thead><tr><th style="width:10rem">Fecha</th><th style="width:8rem">Tipo</th><th>Detalle</th><th style="width:8rem">Usuario</th></tr></thead>
+    <tbody>
+        @foreach (var e in Model)
+        {
+            <tr class="@(e.Tipo == TipoEvento.Incidencia ? "table-warning" : "")">
+                <td>@e.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@e.Tipo.Texto()</td>
+                <td style="white-space:pre-wrap">@e.Detalle</td>
+                <td>@e.Usuario</td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="4" class="text-muted">Sin registros.</td></tr> }
+    </tbody>
+</table>

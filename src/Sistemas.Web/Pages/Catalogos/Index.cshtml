@@ -1,0 +1,48 @@
+@page
+@model Sistemas.Web.Pages.Catalogos.IndexModel
+@{ ViewData["Title"] = "Catálogos"; }
+<h1 class="h4">Catálogos</h1>
+<p class="text-muted small">No se borran registros: se desactivan para que no aparezcan en listas nuevas sin perder el historial.</p>
+<div class="row">
+    @{
+        async Task Fila(string catalogo, int id, string nombre, bool activo, string? extra)
+        {
+            await Task.CompletedTask;
+            <tr class="@(activo ? "" : "text-muted")">
+                <td>
+                    <form method="post" asp-page-handler="Renombrar" class="d-flex gap-1">
+                        <input type="hidden" name="catalogo" value="@catalogo" /><input type="hidden" name="id" value="@id" />
+                        <input name="nombre" value="@nombre" class="form-control form-control-sm" />
+                        <button class="btn btn-sm btn-link p-0" title="Guardar nombre">✓</button>
+                    </form>
+                </td>
+                <td class="small">@extra</td>
+                <td>
+                    <form method="post" asp-page-handler="Activar">
+                        <input type="hidden" name="catalogo" value="@catalogo" /><input type="hidden" name="id" value="@id" />
+                        <button class="btn btn-sm btn-outline-secondary">@(activo ? "Desactivar" : "Activar")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    }
+    <div class="col-lg-6">
+        <div class="card"><div class="card-header">Departamentos</div><div class="card-body">
+            <form method="post" asp-page-handler="Departamento" class="row g-1 mb-2">
+                <div class="col-12"><input name="nombre" class="form-control form-control-sm" placeholder="Nombre" required /></div>
+                <div class="col-12"><button class="btn btn-sm btn-primary">Agregar</button></div>
+            </form>
+            <table class="table table-sm"><tbody>@foreach (var d in Model.Departamentos) { await Fila("departamento", d.Id, d.Nombre, d.Activo, null); }</tbody></table>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card"><div class="card-header">Tipos de equipo</div><div class="card-body">
+            <form method="post" asp-page-handler="Tipo" class="row g-1 mb-2">
+                <div class="col-7"><input name="nombre" class="form-control form-control-sm" placeholder="Nombre" required /></div>
+                <div class="col-5"><select name="categoria" class="form-select form-select-sm">@foreach (var c in Enum.GetValues<CategoriaActivo>()) { <option value="@c">@c.Texto()</option> }</select></div>
+                <div class="col-12"><button class="btn btn-sm btn-primary">Agregar</button></div>
+            </form>
+            <table class="table table-sm"><tbody>@foreach (var t in Model.Tipos) { await Fila("tipo", t.Id, t.Nombre, t.Activo, t.Categoria.Texto()); }</tbody></table>
+        </div></div>
+    </div>
+</div>

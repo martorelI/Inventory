@@ -1,0 +1,102 @@
+@page "{id:int?}"
+@model Sistemas.Web.Pages.Activos.EditarModel
+@{ ViewData["Title"] = Model.EsNuevo ? "Nuevo equipo" : "Editar equipo"; }
+<h1 class="h4">@ViewData["Title"]</h1>
+<form method="post">
+    <div asp-validation-summary="All" class="alert alert-danger" data-valmsg-summary="true"></div>
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card"><div class="card-header">Identificación</div><div class="card-body row g-2">
+                <div class="col-md-6"><label class="etiqueta">Tipo *</label>
+                    <select class="form-select" asp-for="Datos.TipoActivoId" id="tipo" required>
+                        <option value="">Selecciona...</option>
+                        @foreach (var g in Model.Tipos.GroupBy(t => t.Categoria))
+                        {
+                            <optgroup label="@g.Key.Texto()">
+                                @foreach (var t in g) { <option value="@t.Id" data-categoria="@t.Categoria" selected="@(t.Id == Model.Datos.TipoActivoId)">@t.Nombre</option> }
+                            </optgroup>
+                        }
+                    </select></div>
+                <div class="col-md-6"><label class="etiqueta">Asset tag</label><input class="form-control text-uppercase" asp-for="Datos.AssetTag" /></div>
+                <div class="col-md-4"><label class="etiqueta">Marca</label><input class="form-control" asp-for="Datos.Marca" list="marcas" /></div>
+                <div class="col-md-4"><label class="etiqueta">Modelo</label><input class="form-control" asp-for="Datos.Modelo" /></div>
+                <div class="col-md-4"><label class="etiqueta">Identificador de modelo</label><input class="form-control" asp-for="Datos.IdentificadorModelo" /></div>
+                <div class="col-md-6"><label class="etiqueta">Serie</label><input class="form-control" asp-for="Datos.Serie" /></div>
+                <div class="col-md-6"><label class="etiqueta">MAC address</label><input class="form-control" asp-for="Datos.MacAddress" placeholder="AA:BB:CC:DD:EE:FF" /></div>
+                <div class="col-12"><label class="etiqueta">Especificaciones</label><input class="form-control" asp-for="Datos.Especificaciones" /></div>
+            </div></div>
+
+            <div class="card solo-movil"><div class="card-header">Datos del dispositivo móvil</div><div class="card-body row g-2">
+                <div class="col-md-6"><label class="etiqueta">IMEI 1</label><input class="form-control" asp-for="Datos.Imei1" inputmode="numeric" /></div>
+                <div class="col-md-6"><label class="etiqueta">IMEI 2</label><input class="form-control" asp-for="Datos.Imei2" inputmode="numeric" /></div>
+                <div class="col-md-6"><label class="etiqueta">Cuenta del dispositivo</label><input class="form-control" asp-for="Datos.CuentaDispositivo" placeholder="cuenta Google / Apple" /></div>
+                <div class="col-md-6"><label class="etiqueta">Bloqueo de operador</label><input class="form-control" asp-for="Datos.BloqueoOperador" /></div>
+                <div class="col-12 small text-muted">La contraseña de la cuenta no se guarda aquí; ver docs/02-diseno.md (Contraseñas).</div>
+            </div></div>
+
+            <div class="card solo-computo"><div class="card-header">Datos del equipo de cómputo</div><div class="card-body row g-2">
+                <div class="col-md-6"><label class="etiqueta">Nombre del equipo</label><input class="form-control text-uppercase" asp-for="Datos.NombreEquipo" /></div>
+                <div class="col-md-6"><label class="etiqueta">Dirección IP</label><input class="form-control" asp-for="Datos.DireccionIp" /></div>
+                <div class="col-md-8"><label class="etiqueta">CPU</label><input class="form-control" asp-for="Datos.Cpu" /></div>
+                <div class="col-md-4"><label class="etiqueta">RAM (GB)</label><input class="form-control" asp-for="Datos.RamGb" /></div>
+            </div></div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-primary"><div class="card-header">Origen</div><div class="card-body row g-2">
+                <div class="col-12">
+                    <div class="form-check"><input class="form-check-input" type="radio" asp-for="Datos.Origen" value="Propio" id="origenP" /><label class="form-check-label" for="origenP"><strong>Propio</strong>: equipo de la empresa.</label></div>
+                    <div class="form-check"><input class="form-check-input" type="radio" asp-for="Datos.Origen" value="Externo" id="origenE" /><label class="form-check-label" for="origenE"><strong>Externo</strong>: propiedad de otra empresa, en importación temporal. Se debe retornar a su dueño.</label></div>
+                </div>
+                <div class="col-12 solo-externo"><div class="row g-2">
+                    <div class="col-md-12"><label class="etiqueta">Empresa dueña *</label><input class="form-control" asp-for="Datos.PropietarioExterno" list="propietarios" /></div>
+                    <div class="col-md-6"><label class="etiqueta">Pedimento (15 dígitos)</label><input class="form-control" asp-for="Datos.NumeroPedimento" placeholder="26 40 3456 6001234" /></div>
+                    <div class="col-md-6"><label class="etiqueta">Fecha del pedimento</label><input class="form-control" type="date" asp-for="Datos.FechaPedimento" /></div>
+                    <div class="col-md-6"><label class="etiqueta">Número de parte</label><input class="form-control" asp-for="Datos.NumeroParte" /></div>
+                    <div class="col-md-6"><label class="etiqueta">Retornar a más tardar</label><input class="form-control" type="date" asp-for="Datos.FechaLimiteRetorno" /></div>
+                </div></div>
+            </div></div>
+
+            <div class="card"><div class="card-header">Propiedad interna y propósito</div><div class="card-body row g-2">
+                <div class="col-md-12"><label class="etiqueta">Departamento al que pertenece</label>
+                    <select class="form-select" asp-for="Datos.DepartamentoPropietarioId" asp-items="Model.Departamentos"><option value="">Sistemas (pool general)</option></select></div>
+                <div class="col-12">
+                    <label class="etiqueta">Uso</label>
+                    <div class="form-check"><input class="form-check-input" type="radio" asp-for="Datos.Uso" value="Asignacion" id="usoA" /><label class="form-check-label" for="usoA"><strong>Asignación / resguardo</strong>: se entrega a una persona o departamento sin fecha de regreso.</label></div>
+                    <div class="form-check"><input class="form-check-input" type="radio" asp-for="Datos.Uso" value="Prestamo" id="usoP" /><label class="form-check-label" for="usoP"><strong>Préstamo temporal</strong>: forma parte del pool de préstamo; siempre sale con fecha compromiso.</label></div>
+                </div>
+                <div class="col-12"><label class="etiqueta">Ubicación física</label><input class="form-control" asp-for="Datos.Ubicacion" list="ubicaciones" /></div>
+            </div></div>
+
+            <div class="card"><div class="card-header">Adquisición</div><div class="card-body row g-2">
+                <div class="col-md-4"><label class="etiqueta">Fecha</label><input class="form-control" asp-for="Datos.FechaAdquisicion" type="date" /></div>
+                <div class="col-md-4"><label class="etiqueta">Lote / factura</label><input class="form-control" asp-for="Datos.LoteAdquisicion" /></div>
+                <div class="col-md-4"><label class="etiqueta">Valor (MXN)</label><input class="form-control" asp-for="Datos.Valor" /></div>
+                <div class="col-md-4"><label class="etiqueta">% depreciación anual</label><input class="form-control" asp-for="Datos.PorcentajeDepreciacionAnual" /></div>
+                <div class="col-md-8"><label class="etiqueta">Accesorios originales</label><input class="form-control" asp-for="Datos.AccesoriosOriginales" /></div>
+                <div class="col-12"><label class="etiqueta">Observaciones</label><textarea class="form-control" asp-for="Datos.Observaciones" rows="3"></textarea></div>
+            </div></div>
+        </div>
+    </div>
+    <datalist id="ubicaciones">@foreach (var u in Model.Ubicaciones) { <option value="@u"></option> }</datalist>
+    <datalist id="propietarios">@foreach (var p in Model.PropietariosExternos) { <option value="@p"></option> }</datalist>
+    <datalist id="marcas">@foreach (var m in Model.Marcas) { <option value="@m"></option> }</datalist>
+    <button class="btn btn-primary">Guardar</button>
+    <a class="btn btn-link" asp-page="@(Model.EsNuevo ? "Index" : "Detalle")" asp-route-id="@(Model.EsNuevo ? null : Model.Datos.Id)">Cancelar</a>
+</form>
+@section Scripts {
+<script>
+    // Muestra solo los campos que aplican a la categoría del tipo elegido.
+    const tipo = document.getElementById('tipo');
+    function aplicar() {
+        const cat = tipo.selectedOptions[0]?.dataset.categoria;
+        document.querySelectorAll('.solo-movil').forEach(e => e.hidden = cat !== 'Movil');
+        document.querySelectorAll('.solo-computo').forEach(e => e.hidden = cat !== 'Computo');
+    }
+    tipo.addEventListener('change', aplicar);
+    aplicar();
+    const origen = () => document.querySelectorAll('.solo-externo').forEach(e => e.hidden = !document.getElementById('origenE').checked);
+    document.querySelectorAll('input[name="Datos.Origen"]').forEach(r => r.addEventListener('change', origen));
+    origen();
+</script>
+}

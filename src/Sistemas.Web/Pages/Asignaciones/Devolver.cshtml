@@ -1,0 +1,48 @@
+@page
+@model Sistemas.Web.Pages.Asignaciones.DevolverModel
+@{ ViewData["Title"] = "Registrar devolución"; }
+<h1 class="h4">Registrar devolución @(Model.Poseedor is null ? "" : $"· {Model.Poseedor}")</h1>
+@if (Model.EmpleadoId is null && Model.DepartamentoId is null)
+{
+    <p>¿Quién regresa el equipo?</p>
+    <input class="form-control mb-2" style="max-width:30rem" placeholder="Buscar..." data-filtro="#tablaPoseedores" autofocus />
+    <table class="table table-sm bg-white" id="tablaPoseedores" style="max-width:40rem">
+        <tbody>
+        @foreach (var o in Model.Poseedores) { <tr><td><a href="@o.Url">@o.Texto</a></td><td class="text-end">@o.Articulos artículo(s)</td></tr> }
+        @if (Model.Poseedores.Count == 0) { <tr><td class="text-muted">No hay nada entregado.</td></tr> }
+        </tbody>
+    </table>
+}
+else
+{
+    <form method="post">
+        <input type="hidden" asp-for="EmpleadoId" /><input type="hidden" asp-for="DepartamentoId" />
+        <div asp-validation-summary="All" class="alert alert-danger" data-valmsg-summary="true"></div>
+        @if (Model.Pendientes.Count == 0) { <div class="alert alert-info">No tiene nada pendiente de devolver.</div> }
+        else
+        {
+            <table class="table table-sm align-middle bg-white">
+                <thead><tr><th></th><th>Artículo</th><th>Entregado</th><th>Accesorios entregados</th><th>Accesorios que regresa</th><th>Condición</th></tr></thead>
+                <tbody>
+                @foreach (var a in Model.Pendientes)
+                {
+                    <tr class="@(a.EstaVencida(Model.Hoy) ? "table-danger" : "")">
+                        <td><input class="form-check-input" type="checkbox" name="Seleccion" value="@a.Id" id="s@(a.Id)" checked="@Model.Seleccion.Contains(a.Id)" /></td>
+                        <td><label for="s@(a.Id)">@a.Articulo</label> @if (a.Tipo == TipoAsignacion.Prestamo) { <br /><span class="small">Préstamo hasta @a.FechaCompromiso?.ToString("dd/MM/yyyy")</span> }</td>
+                        <td>@a.FechaAsignacion.ToString("dd/MM/yyyy") <span class="small text-muted">folio @a.ResponsivaEntrega?.Folio</span></td>
+                        <td class="small">@a.AccesoriosEntregados</td>
+                        <td>@if (a.ActivoId is not null) { <input class="form-control form-control-sm" name="AccesoriosDevueltos[@a.Id]" value="@(Model.AccesoriosDevueltos.GetValueOrDefault(a.Id) ?? a.AccesoriosEntregados)" /> }</td>
+                        <td>@if (a.ActivoId is not null) { <input class="form-control form-control-sm" name="Condicion[@a.Id]" value="@Model.Condicion.GetValueOrDefault(a.Id)" placeholder="Buen estado, pantalla rota..." /> }</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            <div class="row g-2 mb-3" style="max-width:50rem">
+                <div class="col-md-3"><label class="etiqueta">Fecha de devolución</label><input class="form-control" type="date" asp-for="Fecha" /></div>
+                <div class="col-md-9"><label class="etiqueta">Observaciones</label><input class="form-control" asp-for="Observaciones" /></div>
+            </div>
+            <button class="btn btn-primary" onclick="return confirm('¿Registrar la devolución de los artículos marcados?')">Registrar devolución</button>
+        }
+        <a class="btn btn-link" asp-page="Devolver" asp-route-empleadoId="" asp-route-departamentoId="">Elegir a otra persona</a>
+    </form>
+}

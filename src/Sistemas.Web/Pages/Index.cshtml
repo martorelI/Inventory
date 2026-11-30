@@ -1,0 +1,66 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Inicio"; var r = Model.Resumen; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Control de equipos y líneas</h1>
+    <div>
+        <a class="btn btn-primary" asp-page="/Asignaciones/Nueva">Nueva entrega</a>
+        <a class="btn btn-outline-primary" asp-page="/Asignaciones/Devolver">Registrar devolución</a>
+    </div>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg"><div class="card h-100"><div class="card-body">
+        <div class="etiqueta">Equipos en alta</div><div class="kpi">@r.ActivosEnAlta</div>
+        <div class="small text-muted">@r.ActivosEntregados entregados · @(r.ActivosEnAlta - r.ActivosEntregados) en almacén</div>
+    </div></div></div>
+    <div class="col-6 col-lg"><div class="card h-100"><div class="card-body">
+        <div class="etiqueta">Pool de préstamo</div><div class="kpi">@r.PoolPrestamoDisponible <span class="fs-6 text-muted">/ @r.PoolPrestamoTotal</span></div>
+        <div class="small text-muted"><a asp-page="/Activos/Index" asp-route-uso="Prestamo" asp-route-situacion="Disponible">disponibles para prestar</a></div>
+    </div></div></div>
+    <div class="col-6 col-lg"><div class="card h-100 @(r.PrestamosVencidos > 0 ? "border-danger" : "")"><div class="card-body">
+        <div class="etiqueta">Préstamos vencidos</div><div class="kpi @(r.PrestamosVencidos > 0 ? "text-danger" : "")">@r.PrestamosVencidos</div>
+        <div class="small text-muted"><a asp-page="/Asignaciones/Index" asp-route-soloVencidos="true">ver lista</a></div>
+    </div></div></div>
+    <div class="col-6 col-lg"><div class="card h-100 @(r.ExternosPorRetornar > 0 ? "border-warning" : "")"><div class="card-body">
+        <div class="etiqueta">Equipo externo en planta</div><div class="kpi">@r.Externos</div>
+        <div class="small text-muted"><a asp-page="/Activos/Index" asp-route-origen="Externo">importación temporal</a>@if (r.ExternosPorRetornar > 0) { <span class="text-warning-emphasis"> · @r.ExternosPorRetornar por retornar en 30 días</span> }</div>
+    </div></div></div>
+    <div class="col-6 col-lg"><div class="card h-100"><div class="card-body">
+        <div class="etiqueta">Líneas activas</div><div class="kpi">@r.LineasActivas</div>
+        <div class="small text-muted"><a asp-page="/Lineas/Index" asp-route-situacion="Libre">@r.LineasLibres libres</a> · <a asp-page="/Lineas/Index" asp-route-situacion="PlazoVencido">@r.LineasPlazoVencido con plazo vencido</a></div>
+    </div></div></div>
+</div>
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-header">Préstamos vencidos</div><div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Artículo</th><th>Quién lo tiene</th><th>Debía regresar</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var a in Model.Vencidos)
+                {
+                    <tr>
+                        <td>@a.Articulo</td><td>@a.Poseedor</td>
+                        <td class="text-danger">@a.FechaCompromiso?.ToString("dd/MM/yyyy")</td>
+                        <td><a asp-page="/Asignaciones/Devolver" asp-route-asignacionId="@a.Id">Registrar devolución</a></td>
+                    </tr>
+                }
+                @if (Model.Vencidos.Count == 0) { <tr><td colspan="4" class="text-muted">Ninguno.</td></tr> }
+                </tbody>
+            </table>
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-header">Líneas con plazo forzoso terminado</div><div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Número</th><th>Operador</th><th>Fin de plazo</th></tr></thead>
+                <tbody>
+                @foreach (var l in Model.PlazoVencido)
+                {
+                    <tr><td><a asp-page="/Lineas/Detalle" asp-route-id="@l.Id">@l.Numero</a></td><td>@l.Operador</td><td>@l.FinPlazoForzoso?.ToString("dd/MM/yyyy")</td></tr>
+                }
+                @if (Model.PlazoVencido.Count == 0) { <tr><td colspan="3" class="text-muted">Ninguna.</td></tr> }
+                </tbody>
+            </table>
+        </div></div>
+    </div>
+</div>

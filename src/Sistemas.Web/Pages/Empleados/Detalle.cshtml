@@ -1,0 +1,32 @@
+@page "{id:int}"
+@model Sistemas.Web.Pages.Empleados.DetalleModel
+@{
+    var e = Model.Empleado;
+    ViewData["Title"] = e.ApellidosNombres;
+    var activas = Model.Historial.Where(h => h.EstaActiva).ToList();
+    var pasadas = Model.Historial.Where(h => !h.EstaActiva).ToList();
+}
+<div class="d-flex justify-content-between align-items-start mb-2">
+    <div>
+        <h1 class="h4 mb-0">@e.ApellidosNombres @if (!e.Activo) { <span class="badge text-bg-secondary">Baja</span> }</h1>
+        <div class="text-muted">#@e.NumeroEmpleado · @e.Puesto · @e.Departamento?.Nombre · @e.CorreoLaboral</div>
+    </div>
+    <div>
+        <a class="btn btn-primary" asp-page="/Asignaciones/Nueva" asp-route-empleadoId="@e.Id">Entregar equipo</a>
+        <a class="btn btn-outline-secondary" asp-page="Editar" asp-route-id="@e.Id">Editar</a>
+    </div>
+</div>
+@if (!e.Activo && activas.Count > 0)
+{
+    <div class="alert alert-danger">Empleado dado de baja con @activas.Count artículo(s) pendiente(s) de devolver.</div>
+}
+<div class="card"><div class="card-header d-flex justify-content-between align-items-center">
+    <span>En su poder (@activas.Count)</span>
+    @if (activas.Count > 0) { <a class="btn btn-sm btn-outline-primary" asp-page="/Asignaciones/Devolver" asp-route-empleadoId="@e.Id">Registrar devolución</a> }
+</div><div class="card-body p-0">
+    @{ ViewData["Columna"] = "articulo"; }
+    <partial name="_Historial" model="activas" view-data="ViewData" />
+</div></div>
+<div class="card"><div class="card-header">Historial (@pasadas.Count)</div><div class="card-body p-0">
+    <partial name="_Historial" model="pasadas" view-data="ViewData" />
+</div></div>

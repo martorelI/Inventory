@@ -1,0 +1,48 @@
+@* Historial de asignaciones. ViewData["Columna"] = "articulo" | "poseedor" | "ambos" *@
+@model IReadOnlyList<Asignacion>
+@{
+    var columna = ViewData["Columna"] as string ?? "ambos";
+    var hoy = DateOnly.FromDateTime(DateTime.Today);
+}
+<table class="table table-sm align-middle">
+    <thead>
+        <tr>
+            <th>Folio</th>
+            @if (columna != "poseedor") { <th>Artículo</th> }
+            @if (columna != "articulo") { <th>Poseedor</th> }
+            <th>Tipo</th><th>Entregado</th><th>Compromiso</th><th>Devuelto</th><th>Accesorios</th><th>Entregó / recibió</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            <tr class="@(a.EstaVencida(hoy) ? "table-danger" : a.EstaActiva ? "table-success" : "")">
+                <td>
+                    <a asp-page="/Responsivas/Ver" asp-route-id="@a.ResponsivaEntregaId">@a.ResponsivaEntrega?.Folio</a>
+                    @if (a.ResponsivaDevolucion is not null) { <text> / </text><a asp-page="/Responsivas/Ver" asp-route-id="@a.ResponsivaDevolucionId">@a.ResponsivaDevolucion.Folio</a> }
+                </td>
+                @if (columna != "poseedor")
+                {
+                    <td>
+                        @if (a.ActivoId is not null) { <a asp-page="/Activos/Detalle" asp-route-id="@a.ActivoId">@a.Articulo</a> }
+                        else { <a asp-page="/Lineas/Detalle" asp-route-id="@a.LineaMovilId">@a.Articulo</a> }
+                    </td>
+                }
+                @if (columna != "articulo")
+                {
+                    <td>
+                        @if (a.EmpleadoId is not null) { <a asp-page="/Empleados/Detalle" asp-route-id="@a.EmpleadoId">@a.Poseedor</a> }
+                        else { <a asp-page="/Departamentos/Detalle" asp-route-id="@a.DepartamentoId">@a.Poseedor</a> }
+                    </td>
+                }
+                <td>@a.Tipo.Texto()</td>
+                <td>@a.FechaAsignacion.ToString("dd/MM/yyyy")</td>
+                <td>@a.FechaCompromiso?.ToString("dd/MM/yyyy")</td>
+                <td>@(a.FechaDevolucion?.ToString("dd/MM/yyyy") ?? "En su poder")</td>
+                <td class="small">@a.AccesoriosEntregados @if (a.AccesoriosDevueltos is not null && a.AccesoriosDevueltos != a.AccesoriosEntregados) { <br /><em>Devolvió: @a.AccesoriosDevueltos</em> } @if (a.CondicionDevolucion is not null) { <br /><em>Condición: @a.CondicionDevolucion</em> }</td>
+                <td class="small">@a.AsignadoPor @if (a.RecibidoPor is not null) { <text> / @a.RecibidoPor</text> }</td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="9" class="text-muted">Sin registros.</td></tr> }
+    </tbody>
+</table>

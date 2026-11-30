@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Sistemas</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="d-print-none">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-page="/Index">Sistemas</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menú">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="nav">
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item"><a class="nav-link" asp-page="/Activos/Index">Equipos</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Lineas/Index">Líneas</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Empleados/Index">Empleados</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Departamentos/Index">Departamentos</a></li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Asignaciones</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-page="/Asignaciones/Nueva">Nueva entrega</a></li>
+                                    <li><a class="dropdown-item" asp-page="/Asignaciones/Devolver">Registrar devolución</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-page="/Asignaciones/Index">Asignaciones activas</a></li>
+                                    <li><a class="dropdown-item" asp-page="/Asignaciones/Index" asp-route-soloVencidos="true">Préstamos vencidos</a></li>
+                                    <li><a class="dropdown-item" asp-page="/Responsivas/Index">Responsivas (folios)</a></li>
+                                </ul>
+                            </li>
+                            @if (User.IsInRole(Inicializacion.RolAdmin))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Administración</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-page="/Catalogos/Index">Catálogos</a></li>
+                                        <li><a class="dropdown-item" asp-page="/Usuarios/Index">Usuarios</a></li>
+                                    </ul>
+                                </li>
+                            }
+                        </ul>
+                        <span class="navbar-text me-2">@User.Identity.Name</span>
+                        <a class="btn btn-sm btn-outline-light me-2" asp-page="/Cuenta/CambiarPassword">Contraseña</a>
+                        <form method="post" asp-page="/Cuenta/Logout"><button class="btn btn-sm btn-outline-light">Salir</button></form>
+                    </div>
+                }
+            </div>
+        </nav>
+    </header>
+    <div class="container-fluid px-4">
+        <main role="main" class="pb-3">
+            <partial name="_Mensajes" />
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

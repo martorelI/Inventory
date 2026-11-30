@@ -1,0 +1,37 @@
+@page
+@model Sistemas.Web.Pages.Asignaciones.IndexModel
+@{ ViewData["Title"] = Model.SoloVencidos ? "Préstamos vencidos" : "Asignaciones activas"; }
+<h1 class="h4">@ViewData["Title"]</h1>
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-3"><label class="etiqueta">Buscar</label><input class="form-control" asp-for="Q" placeholder="Empleado, tag, serie, número..." /></div>
+    <div class="col-md-2"><label class="etiqueta">Tipo</label><select class="form-select" asp-for="Tipo" asp-items="Extensiones.Opciones<TipoAsignacion>(t => t.Texto())"><option value="">Todos</option></select></div>
+    <div class="col-md-2"><label class="etiqueta">Artículo</label><select class="form-select" asp-for="Que"><option value="">Todos</option><option value="equipos">Equipos</option><option value="lineas">Líneas</option></select></div>
+    <div class="col-md-2"><div class="form-check"><input class="form-check-input" asp-for="SoloVencidos" /><label class="form-check-label" asp-for="SoloVencidos">Solo préstamos vencidos</label></div></div>
+    <div class="col-md-1"><button class="btn btn-outline-secondary w-100">Filtrar</button></div>
+</form>
+<p class="small text-muted">@Model.Filas.Count asignación(es).</p>
+<table class="table table-sm align-middle bg-white">
+    <thead><tr><th>Folio</th><th>Artículo</th><th>Poseedor</th><th>Tipo</th><th>Desde</th><th>Compromiso</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.Filas)
+    {
+        <tr class="@(a.EstaVencida(Model.Hoy) ? "table-danger" : "")">
+            <td><a asp-page="/Responsivas/Ver" asp-route-id="@a.ResponsivaEntregaId">@a.ResponsivaEntrega?.Folio</a></td>
+            <td>@if (a.ActivoId is not null) { <a asp-page="/Activos/Detalle" asp-route-id="@a.ActivoId">@a.Articulo</a> } else { <a asp-page="/Lineas/Detalle" asp-route-id="@a.LineaMovilId">@a.Articulo</a> }</td>
+            <td>@if (a.EmpleadoId is not null) { <a asp-page="/Empleados/Detalle" asp-route-id="@a.EmpleadoId">@a.Poseedor</a> } else { <a asp-page="/Departamentos/Detalle" asp-route-id="@a.DepartamentoId">@a.Poseedor</a> }</td>
+            <td>@a.Tipo.Texto()</td>
+            <td>@a.FechaAsignacion.ToString("dd/MM/yyyy")</td>
+            <td>
+                @if (a.Tipo == TipoAsignacion.Prestamo)
+                {
+                    <form method="post" asp-page-handler="Extender" asp-route-id="@a.Id" asp-route-q="@Model.Q" asp-route-soloVencidos="@Model.SoloVencidos" class="d-flex gap-1">
+                        <input type="date" name="fecha" class="form-control form-control-sm" style="width:9.5rem" value="@a.FechaCompromiso?.ToString("yyyy-MM-dd")" />
+                        <button class="btn btn-sm btn-outline-secondary" title="Cambiar la fecha compromiso">Extender</button>
+                    </form>
+                }
+            </td>
+            <td><a class="btn btn-sm btn-outline-primary" asp-page="Devolver" asp-route-asignacionId="@a.Id">Recibir</a></td>
+        </tr>
+    }
+    </tbody>
+</table>

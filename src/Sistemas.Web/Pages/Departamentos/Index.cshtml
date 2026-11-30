@@ -1,0 +1,17 @@
+@page
+@model Sistemas.Web.Pages.Departamentos.IndexModel
+@{ ViewData["Title"] = "Departamentos"; }
+<h1 class="h4">Departamentos</h1>
+<p class="text-muted small">"Equipos propios" son los que pertenecen al departamento (lo pagó o lo solicitó), sin importar quién los tenga. "En resguardo" son los entregados al departamento como área, no a una persona. Para dar de alta departamentos: Administración → Catálogos.</p>
+<table class="table table-sm bg-white" style="max-width:60rem">
+    <thead><tr><th>Departamento</th><th class="text-end">Equipos propios</th><th class="text-end">En resguardo del área</th><th class="text-end">Líneas que paga</th><th class="text-end">Empleados</th></tr></thead>
+    <tbody>
+    @foreach (var f in Model.Filas)
+    {
+        <tr class="@(f.Departamento.Activo ? "" : "text-muted")">
+            <td><a asp-page="Detalle" asp-route-id="@f.Departamento.Id">@f.Departamento.Nombre</a></td>
+            <td class="text-end">@f.Propios</td><td class="text-end">@f.EnResguardo</td><td class="text-end">@f.Lineas</td><td class="text-end">@f.Empleados</td>
+        </tr>
+    }
+    </tbody>
+</table>

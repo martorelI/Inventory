@@ -1,0 +1,16 @@
+html { font-size: 14px; }
+body { background: #f6f7f9; }
+.card { margin-bottom: 1rem; }
+.etiqueta { color: #6c757d; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+.kpi { font-size: 2rem; font-weight: 600; }
+.tabla-scroll { max-height: 22rem; overflow-y: auto; }
+@media print {
+    body { background: #fff; font-size: 12pt; }
+    .carta { max-width: none !important; box-shadow: none !important; border: 0 !important; }
+}
+.carta { max-width: 52rem; margin: 0 auto; background: #fff; padding: 3rem; border: 1px solid #dee2e6; }
+.carta .firma { border-top: 1px solid #000; padding-top: .3rem; margin-top: 4rem; text-align: center; }
+/* En pantallas angostas las tablas se desplazan horizontalmente en lugar de desbordar la página. */
+@media (max-width: 991.98px) {
+    main .table:not(.carta .table) { display: block; overflow-x: auto; white-space: nowrap; }
+}

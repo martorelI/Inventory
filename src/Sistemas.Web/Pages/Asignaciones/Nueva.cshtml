@@ -1,0 +1,97 @@
+@page
+@model Sistemas.Web.Pages.Asignaciones.NuevaModel
+@{ ViewData["Title"] = "Nueva entrega"; }
+<h1 class="h4">Nueva entrega</h1>
+<form method="post">
+    <div asp-validation-summary="All" class="alert alert-danger" data-valmsg-summary="true"></div>
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card"><div class="card-header">1. A quién y cómo</div><div class="card-body">
+                <div class="btn-group w-100 mb-2" role="group">
+                    <input type="radio" class="btn-check" asp-for="Para" value="Empleado" id="paraE" /><label class="btn btn-outline-primary" for="paraE">Empleado</label>
+                    <input type="radio" class="btn-check" asp-for="Para" value="Departamento" id="paraD" /><label class="btn btn-outline-primary" for="paraD">Departamento</label>
+                </div>
+                <div id="bloqueEmpleado" class="mb-2">
+                    <input class="form-control form-control-sm mb-1" placeholder="Filtrar empleados..." id="filtroEmp" />
+                    <select class="form-select" asp-for="EmpleadoId" size="8" id="selEmp">
+                        @foreach (var e in Model.Empleados) { <option value="@e.Id" selected="@(e.Id == Model.EmpleadoId)">@e.ApellidosNombres - @e.NumeroEmpleado (@e.Departamento?.Nombre)</option> }
+                    </select>
+                </div>
+                <div id="bloqueDepto" class="mb-2">
+                    <select class="form-select" asp-for="DepartamentoId"><option value="">Selecciona...</option>
+                        @foreach (var d in Model.Departamentos) { <option value="@d.Id" selected="@(d.Id == Model.DepartamentoId)">@d.Nombre</option> }
+                    </select>
+                    <div class="small text-muted mt-1">Para equipo de uso común de un área (PC de recepción, impresora de etiquetas...).</div>
+                </div>
+                <hr />
+                <div class="form-check"><input class="form-check-input" type="radio" asp-for="Tipo" value="Resguardo" id="tR" /><label class="form-check-label" for="tR"><strong>Resguardo</strong> (sin fecha de regreso)</label></div>
+                <div class="form-check mb-2"><input class="form-check-input" type="radio" asp-for="Tipo" value="Prestamo" id="tP" /><label class="form-check-label" for="tP"><strong>Préstamo temporal</strong></label></div>
+                <div class="row g-2">
+                    <div class="col-6"><label class="etiqueta">Fecha de entrega</label><input class="form-control" type="date" asp-for="Fecha" /></div>
+                    <div class="col-6" id="bloqueCompromiso"><label class="etiqueta">Debe regresar el</label><input class="form-control" type="date" asp-for="FechaCompromiso" /></div>
+                    <div class="col-12"><label class="etiqueta">Observaciones</label><textarea class="form-control" asp-for="Observaciones" rows="2"></textarea></div>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card"><div class="card-header d-flex justify-content-between align-items-center">
+                <span>2. Equipos disponibles</span>
+                <input class="form-control form-control-sm w-50" placeholder="Buscar por tag, serie, modelo..." data-filtro="#tablaActivos" />
+            </div><div class="card-body p-0 tabla-scroll">
+                <table class="table table-sm table-hover mb-0 align-middle" id="tablaActivos">
+                    <thead class="sticky-top bg-white"><tr><th></th><th>Equipo</th><th>Propiedad de</th><th style="width:35%">Accesorios que se entregan</th></tr></thead>
+                    <tbody>
+                    @foreach (var a in Model.ActivosDisponibles)
+                    {
+                        <tr>
+                            <td><input class="form-check-input" type="checkbox" name="ActivoIds" value="@a.Id" id="a@(a.Id)" checked="@Model.ActivoIds.Contains(a.Id)" data-uso="@a.Uso" /></td>
+                            <td><label for="a@(a.Id)"><strong>@(a.AssetTag ?? a.Serie)</strong> @a.TipoActivo?.Nombre @a.Marca @a.Modelo
+                                @if (a.Uso == UsoActivo.Prestamo) { <span class="badge text-bg-info">Préstamo</span> }
+                                <span class="small text-muted">@(a.Serie is null || a.AssetTag is null ? "" : $"S/N {a.Serie}")</span></label></td>
+                            <td class="small">@(a.DepartamentoPropietario?.Nombre ?? "Sistemas")</td>
+                            <td><input class="form-control form-control-sm" name="Accesorios[@a.Id]" value="@(Model.Accesorios.GetValueOrDefault(a.Id) ?? a.AccesoriosOriginales)" /></td>
+                        </tr>
+                    }
+                    @if (Model.ActivosDisponibles.Count == 0) { <tr><td colspan="4" class="text-muted">No hay equipos disponibles.</td></tr> }
+                    </tbody>
+                </table>
+            </div></div>
+            <div class="card"><div class="card-header d-flex justify-content-between align-items-center">
+                <span>3. Líneas libres</span>
+                <input class="form-control form-control-sm w-50" placeholder="Buscar número..." data-filtro="#tablaLineas" />
+            </div><div class="card-body p-0 tabla-scroll" style="max-height:14rem">
+                <table class="table table-sm table-hover mb-0" id="tablaLineas">
+                    <tbody>
+                    @foreach (var l in Model.LineasLibres)
+                    {
+                        <tr>
+                            <td style="width:2rem"><input class="form-check-input" type="checkbox" name="LineaIds" value="@l.Id" id="l@(l.Id)" checked="@Model.LineaIds.Contains(l.Id)" /></td>
+                            <td><label for="l@(l.Id)"><strong>@l.Numero</strong> @l.Operador <span class="small text-muted">@l.PlanContratado @(l.SoloDatos ? "· solo datos" : "")</span></label></td>
+                        </tr>
+                    }
+                    @if (Model.LineasLibres.Count == 0) { <tr><td class="text-muted">No hay líneas libres.</td></tr> }
+                    </tbody>
+                </table>
+            </div></div>
+            <button class="btn btn-primary btn-lg" onclick="return confirm('¿Registrar la entrega? Se generará el folio de la responsiva.')">Registrar entrega</button>
+        </div>
+    </div>
+</form>
+@section Scripts {
+<script>
+    const sync = () => {
+        const emp = document.getElementById('paraE').checked;
+        document.getElementById('bloqueEmpleado').hidden = !emp;
+        document.getElementById('bloqueDepto').hidden = emp;
+        document.getElementById('bloqueCompromiso').hidden = !document.getElementById('tP').checked;
+    };
+    document.querySelectorAll('input[name=Para], input[name=Tipo]').forEach(r => r.addEventListener('change', sync));
+    // Si se marca un equipo del pool de préstamo, la entrega se vuelve préstamo.
+    document.querySelectorAll('input[data-uso=Prestamo]').forEach(c => c.addEventListener('change', () => { if (c.checked) { document.getElementById('tP').checked = true; sync(); } }));
+    document.getElementById('filtroEmp').addEventListener('input', e => {
+        const q = e.target.value.toLowerCase();
+        for (const o of document.getElementById('selEmp').options) o.hidden = q && !o.text.toLowerCase().includes(q);
+    });
+    sync();
+</script>
+}

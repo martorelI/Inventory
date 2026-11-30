@@ -1,0 +1,20 @@
+@page "{id:int?}"
+@model Sistemas.Web.Pages.Empleados.EditarModel
+@{ ViewData["Title"] = Model.EsNuevo ? "Nuevo empleado" : "Editar empleado"; }
+<h1 class="h4">@ViewData["Title"]</h1>
+<form method="post" class="col-lg-8">
+    <div asp-validation-summary="All" class="alert alert-danger" data-valmsg-summary="true"></div>
+    <div class="card"><div class="card-body row g-2">
+        <div class="col-md-3"><label class="etiqueta">Núm. empleado *</label><input class="form-control" asp-for="Datos.NumeroEmpleado" required /></div>
+        <div class="col-md-3"><label class="etiqueta">Nombre(s) *</label><input class="form-control" asp-for="Datos.Nombre" required /></div>
+        <div class="col-md-3"><label class="etiqueta">Apellido paterno *</label><input class="form-control" asp-for="Datos.ApellidoPaterno" required /></div>
+        <div class="col-md-3"><label class="etiqueta">Apellido materno</label><input class="form-control" asp-for="Datos.ApellidoMaterno" /></div>
+        <div class="col-md-4"><label class="etiqueta">Puesto</label><input class="form-control" asp-for="Datos.Puesto" /></div>
+        <div class="col-md-8"><label class="etiqueta">Departamento</label><select class="form-select" asp-for="Datos.DepartamentoId" asp-items="Model.Departamentos"><option value="">—</option></select></div>
+        <div class="col-md-6"><label class="etiqueta">Correo laboral</label><input class="form-control" asp-for="Datos.CorreoLaboral" type="email" /></div>
+        <div class="col-md-6"><label class="etiqueta">Correo personal</label><input class="form-control" asp-for="Datos.CorreoPersonal" type="email" /></div>
+        <div class="col-12"><div class="form-check"><input class="form-check-input" asp-for="Datos.Activo" /><label class="form-check-label" asp-for="Datos.Activo">Empleado activo (desmarcar cuando cause baja)</label></div></div>
+    </div></div>
+    <button class="btn btn-primary">Guardar</button>
+    <a class="btn btn-link" asp-page="@(Model.EsNuevo ? "Index" : "Detalle")" asp-route-id="@(Model.EsNuevo ? null : Model.Datos.Id)">Cancelar</a>
+</form>

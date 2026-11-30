@@ -1,0 +1,112 @@
+@page "{id:int}"
+@model Sistemas.Web.Pages.Responsivas.VerModel
+@{
+    var r = Model.Responsiva;
+    var o = Model.Opciones;
+    ViewData["Title"] = $"Folio {r.Folio}";
+    var es = System.Globalization.CultureInfo.GetCultureInfo("es-MX");
+    var fechaLarga = r.Fecha.ToString("d 'de' MMMM 'de' yyyy", es);
+    var nombre = r.Empleado?.ApellidosNombres;
+    var articulos = r.Articulos;
+    var esPrestamo = Model.Compromiso is not null;
+}
+<div class="d-print-none d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <a asp-page="Index">← Responsivas</a>
+        @if (r.Tipo == TipoResponsiva.Entrega && r.EmpleadoId is not null) { <span> · </span><a asp-page="/Empleados/Detalle" asp-route-id="@r.EmpleadoId">Ver empleado</a> }
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        @if (r.DocumentoFirmadoId is not null) { <a class="btn btn-outline-success" asp-page-handler="Archivo" asp-route-id="@r.Id">Ver carta firmada</a> }
+        <form method="post" asp-page-handler="Subir" asp-route-id="@r.Id" enctype="multipart/form-data" class="d-flex gap-1">
+            <input type="file" name="archivo" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png" required />
+            <button class="btn btn-sm btn-outline-secondary text-nowrap">@(r.DocumentoFirmadoId is null ? "Subir firmada" : "Reemplazar")</button>
+        </form>
+        <button class="btn btn-primary" onclick="window.print()">Imprimir</button>
+    </div>
+</div>
+
+<div class="carta shadow-sm">
+    <p class="text-end">@o.Ciudad, a @fechaLarga<br /><strong>Folio @(r.Tipo == TipoResponsiva.Entrega ? "de asignación" : "de devolución"): @r.Folio</strong></p>
+
+    @if (r.Tipo == TipoResponsiva.Entrega)
+    {
+        <h2 class="h5 text-center mb-4">CARTA RESPONSIVA@(esPrestamo ? " DE PRÉSTAMO" : "")</h2>
+        @if (r.Empleado is not null)
+        {
+            <p>Por medio de la presente, yo, <strong>@nombre</strong>, con número de empleado <strong>@r.Empleado.NumeroEmpleado</strong>, hago constar que la empresa <strong>@Model.Empresa</strong> me proporciona@(esPrestamo ? " en préstamo temporal" : "") como herramienta de trabajo, y para uso exclusivo del desempeño de mis actividades laborales, lo siguiente:</p>
+        }
+        else
+        {
+            <p>Por medio de la presente se hace constar que la empresa <strong>@Model.Empresa</strong> entrega@(esPrestamo ? " en préstamo temporal" : " en resguardo") al departamento de <strong>@r.Departamento?.Nombre</strong>, para uso exclusivo de sus actividades laborales, lo siguiente. El responsable del departamento que firma esta carta responde por su cuidado y devolución:</p>
+        }
+    }
+    else
+    {
+        <h2 class="h5 text-center mb-4">CARTA DE DEVOLUCIÓN</h2>
+        <p>Por medio de la presente se hace constar que la administración de la empresa <strong>@Model.Empresa</strong> recibe de <strong>@(r.Empleado is not null ? $"{nombre}, con número de empleado {r.Empleado.NumeroEmpleado}" : $"el departamento de {r.Departamento?.Nombre}")</strong> lo siguiente:</p>
+    }
+
+    <table class="table table-sm table-bordered">
+        <thead><tr><th>Tipo</th><th>Marca / modelo</th><th>Serie / IMEI / número</th><th>Activo</th><th>Accesorios</th>@if (r.Tipo == TipoResponsiva.Entrega) { <th>Valuación</th> } else { <th>Condición</th> }</tr></thead>
+        <tbody>
+        @foreach (var a in articulos)
+        {
+            if (a.Activo is { } eq)
+            {
+                <tr>
+                    <td>@eq.TipoActivo?.Nombre</td>
+                    <td>@eq.Marca @eq.Modelo @if (eq.Especificaciones is not null) { <br /><span class="small">@eq.Especificaciones</span> }</td>
+                    <td>@eq.Serie @if (eq.Imei1 is not null) { <br /><span class="small">IMEI @eq.Imei1@(eq.Imei2 is null ? "" : $", {eq.Imei2}")</span> }</td>
+                    <td>@eq.AssetTag @if (eq.EsExterno) { <br /><span class="small">Propiedad de @eq.PropietarioExterno@(eq.NumeroPedimento is null ? "" : $", pedimento {eq.PedimentoConFormato}")</span> }</td>
+                    <td>@(r.Tipo == TipoResponsiva.Entrega ? a.AccesoriosEntregados : a.AccesoriosDevueltos)</td>
+                    @if (r.Tipo == TipoResponsiva.Entrega) { <td class="text-nowrap">@eq.Valor?.ToString("C", es)</td> } else { <td>@a.CondicionDevolucion</td> }
+                </tr>
+            }
+            else if (a.LineaMovil is { } l)
+            {
+                <tr><td>Línea celular</td><td>@l.Operador @l.PlanContratado</td><td>No. @l.Numero</td><td></td><td></td><td></td></tr>
+            }
+        }
+        </tbody>
+    </table>
+    @if (!string.IsNullOrWhiteSpace(r.Observaciones)) { <p><strong>Observaciones:</strong> @r.Observaciones</p> }
+
+    @if (r.Tipo == TipoResponsiva.Entrega)
+    {
+        @if (esPrestamo)
+        {
+            <p>Me comprometo a devolver lo anterior a más tardar el <strong>@Model.Compromiso!.Value.ToString("d 'de' MMMM 'de' yyyy", es)</strong>, o antes si el departamento de sistemas lo solicita.</p>
+        }
+        <p>Me comprometo a cuidar el equipo que se me entrega y acepto que los daños ocasionados por mal manejo, imprudencia, robo o extravío serán mi responsabilidad, asumiendo las consecuencias que de esto deriven, como el descuento total o parcial de las reparaciones o del equipo aplicando la valuación presente en esta carta.</p>
+        @if (Model.IncluyeMovil && !string.IsNullOrWhiteSpace(o.DepositoAccesorios) && r.Empleado is not null)
+        {
+            <p>Opcionalmente, estoy de acuerdo en que se me cobre el importe de @o.DepositoAccesorios vía nómina como depósito de cable y cargador por asignación de equipo, el cual se me reintegrará vía nómina o en efectivo el día que regrese el equipo íntegramente.</p>
+        }
+        <p>Asimismo, estoy de acuerdo en cumplir las siguientes condiciones:</p>
+        <ol>
+            <li>Se me prohíbe instalar cualquier cuenta de usuario o aplicación sin la autorización explícita del departamento de sistemas.</li>
+            @if (Model.IncluyeMovil)
+            {
+                <li>Me comprometo a saldar los excedentes de la factura de la línea móvil derivados de un uso indebido del equipo y que no estén contemplados en el plan de consumo controlado del operador, tales como suscripciones a otras aplicaciones con cargo a la factura del operador móvil, entre otros.</li>
+            }
+            <li>Al regresar el equipo por cualquier motivo, me comprometo a entregarlo íntegramente con todos los accesorios descritos en esta carta.</li>
+            <li>Me comprometo a regresarlo sin bloqueo de ningún tipo (cuenta ajena a la empresa, cifrado, contraseñas personales, etc.), de modo que pueda restablecerse de fábrica sin inconveniente para su reasignación.</li>
+            <li>La información contenida en el equipo es propiedad de la empresa y está explícitamente prohibido facilitarla a personal ajeno a esta.</li>
+            <li>Si la administración de sistemas o la gerencia solicita el equipo, deberá entregarse sin contratiempo, en ese mismo momento si así se requiere.</li>
+            <li>En caso de deterioro total de algún accesorio, lo regresaré a sistemas, donde me asignarán otro en buen estado. No hacerlo implicará el cobro del accesorio al terminar esta asignación.</li>
+            <li>La empresa no se responsabiliza por la pérdida de información personal derivada de un uso distinto a las actividades laborales.</li>
+        </ol>
+        <div class="row mt-5">
+            <div class="col-6"><div class="firma">@(nombre ?? "Responsable del departamento")@(r.Empleado is null ? "" : $", {r.Empleado.NumeroEmpleado}")<br /><span class="small">Recibe</span></div></div>
+            <div class="col-6"><div class="firma">@o.FirmaAdministracion<br /><span class="small">Entrega · @r.GeneradaPor</span></div></div>
+        </div>
+    }
+    else
+    {
+        <p>Por lo anterior, y observándose que el equipo fue utilizado conforme a los lineamientos de uso regular, los defectos que pudiera presentar se consideran derivados del uso regular durante su vida útil, como parte de su depreciación, y no de un mal uso por parte del empleado, salvo lo indicado en la columna de condición.</p>
+        <div class="row mt-5">
+            <div class="col-6"><div class="firma">@(nombre ?? "Responsable del departamento")<br /><span class="small">Entrega</span></div></div>
+            <div class="col-6"><div class="firma">@o.FirmaAdministracion<br /><span class="small">Recibe · @r.GeneradaPor</span></div></div>
+        </div>
+    }
+</div>

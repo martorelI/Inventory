@@ -1,0 +1,47 @@
+@page "{id:int}"
+@model Sistemas.Web.Pages.Departamentos.DetalleModel
+@{ var d = Model.Departamento; ViewData["Title"] = d.Nombre; }
+<div class="d-flex justify-content-between align-items-start mb-2">
+    <h1 class="h4">Departamento: @d.Nombre</h1>
+    <div>
+        <a class="btn btn-primary" asp-page="/Asignaciones/Nueva" asp-route-departamentoId="@d.Id">Entregar al área</a>
+        @if (Model.EnResguardo.Count > 0) { <a class="btn btn-outline-primary" asp-page="/Asignaciones/Devolver" asp-route-departamentoId="@d.Id">Recibir del área</a> }
+    </div>
+</div>
+<div class="card"><div class="card-header">Equipos propiedad del departamento (@Model.Propios.Count)</div><div class="card-body p-0">
+    <table class="table table-sm mb-0">
+        <thead><tr><th>Equipo</th><th>Uso</th><th>Estado</th><th>Lo tiene</th></tr></thead>
+        <tbody>
+        @foreach (var p in Model.Propios)
+        {
+            <tr>
+                <td><a asp-page="/Activos/Detalle" asp-route-id="@p.Activo.Id">@p.Activo.Etiqueta</a> <span class="small text-muted">@p.Activo.TipoActivo?.Nombre</span></td>
+                <td>@p.Activo.Uso.Texto()</td>
+                <td>@p.Activo.Estado.Texto()</td>
+                <td>@(p.Actual?.Poseedor ?? "Disponible / almacén")</td>
+            </tr>
+        }
+        @if (Model.Propios.Count == 0) { <tr><td colspan="4" class="text-muted">Ninguno.</td></tr> }
+        </tbody>
+    </table>
+</div></div>
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card"><div class="card-header">En resguardo del área (@Model.EnResguardo.Count)</div><div class="card-body p-0">
+            @{ ViewData["Columna"] = "articulo"; }
+            <partial name="_Historial" model="Model.EnResguardo" view-data="ViewData" />
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card"><div class="card-header">Líneas que paga (@Model.Lineas.Count)</div><div class="card-body p-0">
+            <table class="table table-sm mb-0"><tbody>
+            @foreach (var l in Model.Lineas) { <tr><td><a asp-page="/Lineas/Detalle" asp-route-id="@l.Id">@l.Numero</a></td><td>@l.Operador</td><td>@l.RentaMensual?.ToString("C")</td></tr> }
+            @if (Model.Lineas.Count == 0) { <tr><td class="text-muted">Ninguna.</td></tr> }
+            </tbody></table>
+        </div></div>
+    </div>
+</div>
+<div class="card"><div class="card-header">En poder de empleados del departamento (@Model.EnPoderDeEmpleados.Count)</div><div class="card-body p-0">
+    @{ ViewData["Columna"] = "ambos"; }
+    <partial name="_Historial" model="Model.EnPoderDeEmpleados" view-data="ViewData" />
+</div></div>

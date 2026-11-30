@@ -1,0 +1,114 @@
+@page "{id:int}"
+@model Sistemas.Web.Pages.Activos.DetalleModel
+@{
+    var a = Model.Activo;
+    ViewData["Title"] = a.AssetTag ?? a.Serie ?? "Equipo";
+    var cat = a.TipoActivo!.Categoria;
+}
+<div class="d-flex justify-content-between align-items-start mb-2">
+    <div>
+        <h1 class="h4 mb-0">@(a.AssetTag ?? "(sin asset tag)") · @a.TipoActivo.Nombre @a.Marca @a.Modelo</h1>
+        <div class="text-muted">
+            Serie @(a.Serie ?? "—") ·
+            @if (a.Uso == UsoActivo.Prestamo) { <span class="badge text-bg-info">Préstamo temporal</span> } else { <span>Asignación / resguardo</span> } ·
+            @if (a.EsExterno) { <span class="badge text-bg-warning">Externo: @a.PropietarioExterno</span> <span>·</span> }
+            Pertenece a <strong>@(a.DepartamentoPropietario?.Nombre ?? "Sistemas")</strong> ·
+            @if (a.Estado == EstadoActivo.Alta) { <span>Alta</span> } else { <span class="badge text-bg-secondary">@a.Estado.Texto()</span> }
+        </div>
+    </div>
+    <a class="btn btn-outline-secondary" asp-page="Editar" asp-route-id="@a.Id">Editar</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card @(Model.Actual is null ? "" : Model.Actual.EstaVencida(Model.Hoy) ? "border-danger" : "border-success")">
+            <div class="card-header">Situación actual</div>
+            <div class="card-body">
+                @if (Model.Actual is { } x)
+                {
+                    <div class="etiqueta">En poder de</div>
+                    <div class="fs-5">@x.Poseedor</div>
+                    <div class="small">@x.Tipo.Texto() desde @x.FechaAsignacion.ToString("dd/MM/yyyy") · folio <a asp-page="/Responsivas/Ver" asp-route-id="@x.ResponsivaEntregaId">@x.ResponsivaEntrega?.Folio</a></div>
+                    @if (x.Tipo == TipoAsignacion.Prestamo)
+                    {
+                        <div class="@(x.EstaVencida(Model.Hoy) ? "text-danger fw-bold" : "")">Debe regresar el @x.FechaCompromiso?.ToString("dd/MM/yyyy")</div>
+                    }
+                    @if (x.AccesoriosEntregados is not null) { <div class="small">Accesorios: @x.AccesoriosEntregados</div> }
+                    <a class="btn btn-sm btn-primary mt-2" asp-page="/Asignaciones/Devolver" asp-route-asignacionId="@x.Id">Registrar devolución</a>
+                }
+                else if (a.Estado == EstadoActivo.Alta)
+                {
+                    <div class="text-success fs-5">Disponible</div>
+                    <div class="small text-muted mb-2">Ubicación: @(a.Ubicacion ?? "—")</div>
+                    <a class="btn btn-sm btn-primary" asp-page="/Asignaciones/Nueva" asp-route-activoId="@a.Id">@(a.Uso == UsoActivo.Prestamo ? "Prestar" : "Entregar")</a>
+                }
+                else
+                {
+                    <div class="text-muted">@a.Estado.Texto(): no se puede entregar.</div>
+                }
+            </div>
+        </div>
+
+        @if (a.EsExterno)
+        {
+            <div class="card border-warning"><div class="card-header">Importación temporal</div><div class="card-body small">
+                <dl class="row mb-0">
+                    <dt class="col-5">Dueño</dt><dd class="col-7">@a.PropietarioExterno</dd>
+                    <dt class="col-5">Pedimento</dt><dd class="col-7">@a.PedimentoConFormato · @a.FechaPedimento?.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-5">Número de parte</dt><dd class="col-7">@a.NumeroParte</dd>
+                    <dt class="col-5">Retornar antes de</dt><dd class="col-7 @(a.FechaLimiteRetorno < Model.Hoy ? "text-danger fw-bold" : "")">@a.FechaLimiteRetorno?.ToString("dd/MM/yyyy")</dd>
+                </dl>
+            </div></div>
+        }
+        <div class="card"><div class="card-header">Datos</div><div class="card-body small">
+            <dl class="row mb-0">
+                @if (cat == CategoriaActivo.Movil)
+                {
+                    <dt class="col-5">IMEI</dt><dd class="col-7">@a.Imei1 @if (a.Imei2 is not null) { <br />@a.Imei2 }</dd>
+                    <dt class="col-5">Cuenta</dt><dd class="col-7">@a.CuentaDispositivo</dd>
+                    <dt class="col-5">Bloqueo operador</dt><dd class="col-7">@a.BloqueoOperador</dd>
+                }
+                @if (cat == CategoriaActivo.Computo)
+                {
+                    <dt class="col-5">Nombre</dt><dd class="col-7">@a.NombreEquipo</dd>
+                    <dt class="col-5">IP</dt><dd class="col-7">@a.DireccionIp</dd>
+                    <dt class="col-5">CPU / RAM</dt><dd class="col-7">@a.Cpu @(a.RamGb is null ? "" : $"/ {a.RamGb} GB")</dd>
+                }
+                <dt class="col-5">MAC</dt><dd class="col-7">@a.MacAddress</dd>
+                <dt class="col-5">Especificaciones</dt><dd class="col-7">@a.Especificaciones</dd>
+                <dt class="col-5">Ubicación</dt><dd class="col-7">@a.Ubicacion</dd>
+                <dt class="col-5">Adquisición</dt><dd class="col-7">@a.FechaAdquisicion?.ToString("dd/MM/yyyy") @a.LoteAdquisicion</dd>
+                <dt class="col-5">Valor</dt><dd class="col-7">@a.Valor?.ToString("C") @if (a.ValorDepreciado(Model.Hoy) is { } v && v != a.Valor) { <span class="text-muted">(hoy @v.ToString("C"))</span> }</dd>
+                <dt class="col-5">Accesorios orig.</dt><dd class="col-7">@a.AccesoriosOriginales</dd>
+                <dt class="col-5">Observaciones</dt><dd class="col-7" style="white-space:pre-wrap">@a.Observaciones</dd>
+                <dt class="col-5">Registro</dt><dd class="col-7">@a.CreadoPor, @a.CreadoEn.ToString("dd/MM/yyyy")</dd>
+            </dl>
+        </div></div>
+
+        <div class="card"><div class="card-header">Cambiar estado</div><div class="card-body">
+            <form method="post" asp-page-handler="Estado" asp-route-id="@a.Id" class="row g-2">
+                <div class="col-5"><select name="estado" class="form-select form-select-sm">
+                    @foreach (var e in Enum.GetValues<EstadoActivo>().Where(e => e != a.Estado && (e != EstadoActivo.Retornado || a.EsExterno))) { <option value="@e">@e.Texto()</option> }
+                </select></div>
+                <div class="col-7"><input name="motivo" class="form-control form-control-sm" placeholder="Motivo" required /></div>
+                <div class="col-12"><button class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Cambiar el estado del equipo?')">Aplicar</button></div>
+            </form>
+        </div></div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card"><div class="card-header">Historial de asignaciones (@Model.Historial.Count)</div><div class="card-body p-0">
+            @{ ViewData["Columna"] = "poseedor"; }
+            <partial name="_Historial" model="Model.Historial" view-data="ViewData" />
+        </div></div>
+
+        <div class="card"><div class="card-header">Bitácora</div><div class="card-body">
+            <form method="post" asp-page-handler="Nota" asp-route-id="@a.Id" class="row g-2 mb-3">
+                <div class="col-md-2"><select name="tipo" class="form-select form-select-sm"><option value="Nota">Nota</option><option value="Incidencia">Incidencia</option></select></div>
+                <div class="col-md-8"><input name="detalle" class="form-control form-control-sm" placeholder="Reparación, daño, cambio de pieza..." required /></div>
+                <div class="col-md-2"><button class="btn btn-sm btn-outline-primary w-100">Agregar</button></div>
+            </form>
+            <partial name="_Bitacora" model="Model.Bitacora" />
+        </div></div>
+    </div>
+</div>

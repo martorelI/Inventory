@@ -1,0 +1,34 @@
+@page "{id:int?}"
+@model Sistemas.Web.Pages.Lineas.EditarModel
+@{ ViewData["Title"] = Model.EsNuevo ? "Nueva línea" : $"Editar línea {Model.Datos.Numero}"; }
+<h1 class="h4">@ViewData["Title"]</h1>
+<form method="post" class="row">
+    <div asp-validation-summary="All" class="alert alert-danger" data-valmsg-summary="true"></div>
+    <div class="col-lg-6">
+        <div class="card"><div class="card-header">Línea</div><div class="card-body row g-2">
+            <div class="col-md-6"><label class="etiqueta">Número (10 dígitos) *</label><input class="form-control" asp-for="Datos.Numero" inputmode="numeric" required /></div>
+            <div class="col-md-6"><label class="etiqueta">Operador *</label>
+                <select class="form-select" asp-for="Datos.Operador" required><option value="">Selecciona...</option>@foreach (var o in Model.Operadores) { <option>@o</option> }</select></div>
+            <div class="col-md-12"><label class="etiqueta">ICCID (SIM)</label><input class="form-control" asp-for="Datos.Iccid" inputmode="numeric" /></div>
+            <div class="col-md-6"><div class="form-check"><input class="form-check-input" asp-for="Datos.SoloDatos" /><label class="form-check-label" asp-for="Datos.SoloDatos">Solo datos</label></div></div>
+            <div class="col-md-6"><div class="form-check"><input class="form-check-input" asp-for="Datos.Prepago" /><label class="form-check-label" asp-for="Datos.Prepago">Prepago</label></div></div>
+            <div class="col-md-12"><label class="etiqueta">Departamento que la paga</label><select class="form-select" asp-for="Datos.DepartamentoPropietarioId" asp-items="Model.Departamentos"><option value="">Sistemas</option></select></div>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card"><div class="card-header">Contrato</div><div class="card-body row g-2">
+            <div class="col-md-8"><label class="etiqueta">Plan contratado</label><input class="form-control" asp-for="Datos.PlanContratado" /></div>
+            <div class="col-md-4"><label class="etiqueta">Renta mensual</label><input class="form-control" asp-for="Datos.RentaMensual" /></div>
+            <div class="col-md-6"><label class="etiqueta">Número de cuenta</label><input class="form-control" asp-for="Datos.NumeroCuenta" /></div>
+            <div class="col-md-6"><label class="etiqueta">Número de contrato</label><input class="form-control" asp-for="Datos.NumeroContrato" /></div>
+            <div class="col-md-4"><label class="etiqueta">Contratación</label><input class="form-control" type="date" asp-for="Datos.FechaContratacion" /></div>
+            <div class="col-md-4"><label class="etiqueta">Fin plazo forzoso</label><input class="form-control" type="date" asp-for="Datos.FinPlazoForzoso" /></div>
+            <div class="col-md-4"><label class="etiqueta">Última renovación</label><input class="form-control" type="date" asp-for="Datos.UltimaRenovacion" /></div>
+            <div class="col-12"><label class="etiqueta">Notas</label><textarea class="form-control" asp-for="Datos.Notas" rows="3"></textarea></div>
+        </div></div>
+    </div>
+    <div class="col-12">
+        <button class="btn btn-primary">Guardar</button>
+        <a class="btn btn-link" asp-page="@(Model.EsNuevo ? "Index" : "Detalle")" asp-route-id="@(Model.EsNuevo ? null : Model.Datos.Id)">Cancelar</a>
+    </div>
+</form>

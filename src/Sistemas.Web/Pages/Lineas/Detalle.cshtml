@@ -1,0 +1,63 @@
+@page "{id:int}"
+@model Sistemas.Web.Pages.Lineas.DetalleModel
+@{ var l = Model.Linea; ViewData["Title"] = l.Numero; }
+<div class="d-flex justify-content-between align-items-start mb-2">
+    <div>
+        <h1 class="h4 mb-0">@l.Numero · @l.Operador</h1>
+        <div class="text-muted">@l.PlanContratado · Paga <strong>@(l.DepartamentoPropietario?.Nombre ?? "Sistemas")</strong> · @l.Estado</div>
+    </div>
+    <a class="btn btn-outline-secondary" asp-page="Editar" asp-route-id="@l.Id">Editar</a>
+</div>
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card @(Model.Actual is null ? "" : "border-success")"><div class="card-header">Situación actual</div><div class="card-body">
+            @if (Model.Actual is { } x)
+            {
+                <div class="etiqueta">Asignada a</div>
+                <div class="fs-5">@x.Poseedor</div>
+                <div class="small">Desde @x.FechaAsignacion.ToString("dd/MM/yyyy") · folio <a asp-page="/Responsivas/Ver" asp-route-id="@x.ResponsivaEntregaId">@x.ResponsivaEntrega?.Folio</a></div>
+                @if (Model.EquipoConjunto is { } eq) { <div class="small">Entregada junto con <a asp-page="/Activos/Detalle" asp-route-id="@eq.ActivoId">@eq.Articulo</a></div> }
+                <a class="btn btn-sm btn-primary mt-2" asp-page="/Asignaciones/Devolver" asp-route-asignacionId="@x.Id">Registrar devolución</a>
+            }
+            else if (l.Estado == EstadoLinea.Activa)
+            {
+                <div class="text-success fs-5">Libre</div>
+                <a class="btn btn-sm btn-primary mt-2" asp-page="/Asignaciones/Nueva" asp-route-lineaId="@l.Id">Asignar</a>
+            }
+            else { <div class="text-muted">@l.Estado</div> }
+        </div></div>
+        <div class="card"><div class="card-header">Contrato</div><div class="card-body small">
+            <dl class="row mb-0">
+                <dt class="col-5">ICCID</dt><dd class="col-7">@l.Iccid</dd>
+                <dt class="col-5">Renta</dt><dd class="col-7">@l.RentaMensual?.ToString("C")</dd>
+                <dt class="col-5">Cuenta / contrato</dt><dd class="col-7">@l.NumeroCuenta / @l.NumeroContrato</dd>
+                <dt class="col-5">Contratación</dt><dd class="col-7">@l.FechaContratacion?.ToString("dd/MM/yyyy")</dd>
+                <dt class="col-5">Fin plazo forzoso</dt><dd class="col-7">@l.FinPlazoForzoso?.ToString("dd/MM/yyyy")</dd>
+                <dt class="col-5">Última renovación</dt><dd class="col-7">@l.UltimaRenovacion?.ToString("dd/MM/yyyy")</dd>
+                <dt class="col-5">Tipo</dt><dd class="col-7">@(l.SoloDatos ? "Solo datos" : "Voz y datos")@(l.Prepago ? ", prepago" : "")</dd>
+                <dt class="col-5">Notas</dt><dd class="col-7" style="white-space:pre-wrap">@l.Notas</dd>
+            </dl>
+        </div></div>
+        <div class="card"><div class="card-header">Cambiar estado</div><div class="card-body">
+            <form method="post" asp-page-handler="Estado" asp-route-id="@l.Id" class="row g-2">
+                <div class="col-5"><select name="estado" class="form-select form-select-sm">@foreach (var e in Enum.GetValues<EstadoLinea>().Where(e => e != l.Estado)) { <option value="@e">@e</option> }</select></div>
+                <div class="col-7"><input name="motivo" class="form-control form-control-sm" placeholder="Motivo" required /></div>
+                <div class="col-12"><button class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Cambiar el estado de la línea?')">Aplicar</button></div>
+            </form>
+        </div></div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card"><div class="card-header">Historial de asignaciones (@Model.Historial.Count)</div><div class="card-body p-0">
+            @{ ViewData["Columna"] = "poseedor"; }
+            <partial name="_Historial" model="Model.Historial" view-data="ViewData" />
+        </div></div>
+        <div class="card"><div class="card-header">Bitácora</div><div class="card-body">
+            <form method="post" asp-page-handler="Nota" asp-route-id="@l.Id" class="row g-2 mb-3">
+                <div class="col-md-2"><select name="tipo" class="form-select form-select-sm"><option value="Nota">Nota</option><option value="Incidencia">Incidencia</option></select></div>
+                <div class="col-md-8"><input name="detalle" class="form-control form-control-sm" placeholder="Cambio de SIM, renovación, aclaración de factura..." required /></div>
+                <div class="col-md-2"><button class="btn btn-sm btn-outline-primary w-100">Agregar</button></div>
+            </form>
+            <partial name="_Bitacora" model="Model.Bitacora" />
+        </div></div>
+    </div>
+</div>

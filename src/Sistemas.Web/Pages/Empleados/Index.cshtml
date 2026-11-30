@@ -1,0 +1,29 @@
+@page
+@model Sistemas.Web.Pages.Empleados.IndexModel
+@{ ViewData["Title"] = "Empleados"; }
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h1 class="h4 mb-0">Empleados</h1>
+    <a class="btn btn-primary" asp-page="Editar">Nuevo empleado</a>
+</div>
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-3"><label class="etiqueta">Buscar</label><input class="form-control" asp-for="Q" placeholder="Nombre, número, correo" /></div>
+    <div class="col-md-2"><label class="etiqueta">Departamento</label><select class="form-select" asp-for="DepartamentoId" asp-items="Model.Departamentos"><option value="">Todos</option></select></div>
+    <div class="col-md-2"><div class="form-check"><input class="form-check-input" asp-for="SoloConEquipo" /><label class="form-check-label" asp-for="SoloConEquipo">Solo con equipo asignado</label></div></div>
+    <div class="col-md-2"><div class="form-check"><input class="form-check-input" asp-for="IncluirBajas" /><label class="form-check-label" asp-for="IncluirBajas">Incluir bajas</label></div></div>
+    <div class="col-md-1"><button class="btn btn-outline-secondary w-100">Filtrar</button></div>
+</form>
+<table class="table table-sm table-hover bg-white">
+    <thead><tr><th>Núm.</th><th>Nombre</th><th>Puesto</th><th>Departamento</th><th>En su poder</th></tr></thead>
+    <tbody>
+    @foreach (var f in Model.Filas)
+    {
+        var e = f.Empleado;
+        <tr class="@(e.Activo ? "" : "text-muted")">
+            <td>@e.NumeroEmpleado</td>
+            <td><a asp-page="Detalle" asp-route-id="@e.Id">@e.ApellidosNombres</a> @if (!e.Activo) { <span class="badge text-bg-secondary">Baja</span> }</td>
+            <td>@e.Puesto</td><td>@e.Departamento?.Nombre</td>
+            <td>@if (f.Articulos > 0) { <span class="badge @(e.Activo ? "text-bg-primary" : "text-bg-danger")">@f.Articulos</span> }</td>
+        </tr>
+    }
+    </tbody>
+</table>

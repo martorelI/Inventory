@@ -1,0 +1,61 @@
+@page
+@model Sistemas.Web.Pages.Activos.IndexModel
+@{ ViewData["Title"] = "Equipos"; }
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h1 class="h4 mb-0">Equipos</h1>
+    <a class="btn btn-primary" asp-page="Editar">Nuevo equipo</a>
+</div>
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-2"><label class="etiqueta">Buscar</label><input class="form-control" asp-for="Q" placeholder="Tag, serie, IMEI, pedimento..." /></div>
+    <div class="col-md-1"><label class="etiqueta">Categoría</label>
+        <select class="form-select" asp-for="Categoria" asp-items="Extensiones.Opciones<CategoriaActivo>(c => c.Texto())"><option value="">Todas</option></select></div>
+    <div class="col-md-2"><label class="etiqueta">Tipo</label><select class="form-select" asp-for="TipoId" asp-items="Model.Tipos"><option value="">Todos</option></select></div>
+    <div class="col-md-2"><label class="etiqueta">Pertenece a</label>
+        <select class="form-select" asp-for="PropietarioId" asp-items="Model.Departamentos"><option value="">Todos</option><option value="0">Sistemas (sin departamento)</option></select></div>
+    <div class="col-md-1"><label class="etiqueta">Origen</label>
+        <select class="form-select" asp-for="Origen"><option value="">Todos</option><option value="Propio">Propio</option><option value="Externo">Externo</option></select></div>
+    <div class="col-md-1"><label class="etiqueta">Uso</label>
+        <select class="form-select" asp-for="Uso" asp-items="Extensiones.Opciones<UsoActivo>(u => u.Texto())"><option value="">Todos</option></select></div>
+    <div class="col-md-1"><label class="etiqueta">Estado</label>
+        <select class="form-select" asp-for="Estado" asp-items="Extensiones.Opciones<EstadoActivo>(e => e.Texto())"><option value="">Todos</option></select></div>
+    <div class="col-md-1"><label class="etiqueta">Situación</label>
+        <select class="form-select" asp-for="Situacion">
+            <option value="Todos">Todas</option><option value="Disponible">Disponible</option>
+            <option value="Entregado">Entregado</option><option value="Vencido">Préstamo vencido</option>
+        </select></div>
+    <div class="col-md-1"><button class="btn btn-outline-secondary w-100">Filtrar</button></div>
+</form>
+<p class="small text-muted">@Model.Total equipo(s)@(Model.Total > IndexModel.Maximo ? $"; se muestran los primeros {IndexModel.Maximo}, afina la búsqueda" : "").</p>
+<table class="table table-sm table-hover align-middle bg-white">
+    <thead><tr><th>Asset tag</th><th>Tipo</th><th>Marca / modelo</th><th>Serie</th><th>Pertenece a</th><th>Uso</th><th>Estado</th><th>En poder de</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var f in Model.Filas)
+    {
+        var a = f.Activo;
+        <tr>
+            <td><a asp-page="Detalle" asp-route-id="@a.Id">@(a.AssetTag ?? "(sin tag)")</a></td>
+            <td>@a.TipoActivo?.Nombre</td>
+            <td>@a.Marca @a.Modelo @if (a.NombreEquipo is not null) { <br /><span class="small text-muted">@a.NombreEquipo</span> }</td>
+            <td>@a.Serie</td>
+            <td>@(a.DepartamentoPropietario?.Nombre ?? "Sistemas") @if (a.EsExterno) { <br /><span class="badge text-bg-warning" title="Pedimento @a.PedimentoConFormato">Externo: @a.PropietarioExterno</span> }</td>
+            <td>@if (a.Uso == UsoActivo.Prestamo) { <span class="badge text-bg-info">Préstamo</span> } else { <span class="small">Asignación</span> }</td>
+            <td>@if (a.Estado != EstadoActivo.Alta) { <span class="badge text-bg-secondary">@a.Estado.Texto()</span> } else { <span class="small">Alta</span> }</td>
+            <td>
+                @if (f.Actual is { } x)
+                {
+                    <span>@x.Poseedor</span>
+                    @if (x.Tipo == TipoAsignacion.Prestamo)
+                    {
+                        <br /><span class="small @(x.EstaVencida(Model.Hoy) ? "text-danger fw-bold" : "text-muted")">préstamo hasta @x.FechaCompromiso?.ToString("dd/MM/yyyy")</span>
+                    }
+                }
+                else if (a.Estado == EstadoActivo.Alta) { <span class="text-success small">Disponible</span> }
+            </td>
+            <td class="text-nowrap">
+                @if (f.Actual is null && a.Estado == EstadoActivo.Alta) { <a class="btn btn-sm btn-outline-primary" asp-page="/Asignaciones/Nueva" asp-route-activoId="@a.Id">Entregar</a> }
+                @if (f.Actual is not null) { <a class="btn btn-sm btn-outline-secondary" asp-page="/Asignaciones/Devolver" asp-route-asignacionId="@f.Actual.Id">Recibir</a> }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
